@@ -108,7 +108,8 @@ def figura(arq, legenda, largura=16):
 
 # ---------------- Conteudo ----------------
 doc.add_heading("Detector E3WS para a estação ISPT (2014): treino e validação", level=0)
-par("Experimento 02 · Isla de la Plata, Equador · com HHE (3C) × sem HHE (NZ) · 23/11/2026", italico=True, tam=10)
+par("Experimento 02 · Isla de la Plata, Equador · com HHE (3C) × sem HHE (NZ) · 23/11/2026, revisado em 01/12/2026",
+    italico=True, tam=10)
 
 doc.add_heading("1. Resumo", level=1)
 item("Treinamos dois detectores para a ISPT com o ruído do ano inteiro de 2014 (%s dias, ~%s mil janelas) "
@@ -116,9 +117,12 @@ item("Treinamos dois detectores para a ISPT com o ruído do ano inteiro de 2014 
 item("No teste 90/10 os dois são quase perfeitos (0 de 90.000 janelas de ruído viraram P), mas esse teste é otimista.")
 item("Na validação em 13 dias inteiros fora do treino, o **NZ achou 5 de 9 eventos IG-EPN** e o **3C só 2 de 9**. "
      "No 1º semestre (HHE congelado) o 3C não achou nenhum (0/5).")
-item("Só 1 alarme falso em 13 dias (um glitch do HHE), igual nos dois.")
+item("Só 1 alarme falso em 13 dias (um glitch do HHE), igual nos dois. Por janela, 99,99 % do ruído é "
+     "classificado como ruído, e o NZ disparou em todos os eventos a < 100 km (3/3).")
 item("**Proposta: usar o detector NZ em 2014.**")
-item("Problemas para discutir: o picker genérico não funciona na ISPT e o detector não enxerga microssismos (seção 6).")
+item("Picker: o máximo da curva acerta a P (≤ 0,14 s de um pick AIC). Com o HHE congelado ele adiantava a P; "
+     "isso foi corrigido (seção 6.1).")
+item("Problema em aberto: o detector não enxerga microssismos (seção 6.2).")
 
 doc.add_heading("2. Contexto: o canal HHE em 2014", level=1)
 par("De 01/01 a 08/07/2014 o canal HHE da ISPT ficou congelado em −8.382.254 contagens (perto do limite de "
@@ -134,7 +138,7 @@ tabela(["Conjunto", "Origem", "Janelas"], [
      "%s úteis (%s com HHE congelado)" % (mil(n_ruido), mil(n_nan))],
     ["Ruído usado no modelo final", "amostra do conjunto acima (baseline do Pablo)", "900.000"],
 ], [4.2, 7.6, 4.8])
-item("Janelas de 10 s, passo de 1 s, dados reamostrados a 100 Hz, resposta removida com o StationXML (aceleração), filtro 1–7 Hz.")
+item("Janelas de 10 s (passo de 2 s no ruído de treino; 1 s na validação), dados reamostrados a 100 Hz, resposta removida com o StationXML (aceleração), filtro 1–7 Hz.")
 item("Máscara de eventos no ruído: a do gen_catag (STA/LTA recursivo 60/240 s, ±60 s), que tirou só 0,5 % das janelas.")
 item("Dias excluídos do ruído: com eventos IG-EPN a < 300 km, telessismos M ≥ 6,5 ou dados incompletos.")
 doc.add_heading("3.2 Modelo", level=2)
@@ -171,7 +175,8 @@ figura("results/fig_tabela_comparativa.png", "Figura 2. Comparação dos dois de
 doc.add_heading("4.3 Detecções fora do catálogo e alarme falso", level=2)
 item("Dias calmos: 1 detecção em 6 dias (14/07 23:46:56), nos dois detectores. P e S nítidas, S−P ≈ 2,3 s "
      "(~19 km), M3,0 pelo E3WS: microssismo real (Figura 3).")
-item("NZ no dia 13/06: detecções às 18:40 e 18:45 (M ~3,7, 15–24 km) com cara de réplicas do M4,6 (ainda não conferidas).")
+item("NZ no dia 13/06: detecções às 18:40 e 18:45 (M ~3,7, 15–24 km), com P clara no sismograma (Figura 5): "
+     "parecem réplicas do M4,6.")
 item("**Único alarme falso: 13/06 15:03:26, nos dois detectores.** É o instante em que o HHE volta a congelar "
      "(salto para −8,38 milhões de contagens) com um pulso simultâneo em N e Z: glitch do instrumento (Figura 4).")
 figura("results/avaliacao_validacao/amostra_deteccoes_NZ.png", "Figura 3. Única detecção do NZ em dias calmos "
@@ -185,23 +190,43 @@ tabela(["Evento", "M cat.", "M E3WS", "Dist. cat. (km)", "Dist. E3WS (km)"],
         for e in achados.itertuples()], [4.2, 2.2, 2.2, 3.4, 3.4])
 par("Tabela 2. Magnitude a ±0,25 e distância razoável. O back-azimuth no 1º semestre não tem sentido (depende do E).",
     italico=True, tam=9)
+doc.add_heading("4.5 Falsos positivos e taxa de disparo", level=2)
+tx = pd.read_csv("results/taxas_deteccao.csv", index_col=0)   # saida do scripts/taxas_deteccao.py
+pc = lambda v, n: virg(float(v), n) + " %"       # numero -> "99,99 %"
+tabela(["Limiar 0,80; 13 dias", "3C", "NZ"], [
+    ["Janelas de ruído classificadas como ruído"] + [pc(tx.loc["ruido_como_ruido_%", t], 3) for t in ("3C", "NZ")],
+    ["Janelas com P ≥ 0,80 fora de eventos"] + ["%s (%s)" % (tx.loc["janelas_P>=lim", t], pc(tx.loc["falso_positivo_janela_%", t], 4))
+                                                 for t in ("3C", "NZ")],
+    ["Disparos fora do catálogo"] + ["%s (%s/dia)" % (tx.loc["disparos_fora_do_catalogo", t], virg(float(tx.loc["disparos_fora_por_dia", t])))
+                                     for t in ("3C", "NZ")],
+    ["Desses, alarmes falsos conferidos", "1 (glitch do HHE)", "1 (o mesmo)"],
+    ["Eventos do catálogo com disparo"] + [tx.loc["eventos_achados", t] for t in ("3C", "NZ")],
+    ["   a < 100 km"] + [tx.loc["eventos_<100km", t] for t in ("3C", "NZ")],
+    ["   a ≥ 100 km"] + [tx.loc["eventos_>=100km", t] for t in ("3C", "NZ")],
+], [8.0, 4.2, 4.2], [(4, 2), (5, 2)])
+par("Tabela 3. Fora dos 9 eventos do catálogo há %s janelas. Os disparos fora do catálogo, menos o glitch, são "
+    "terremotos reais com M < 3,5 (P clara na Figura 5)." % mil(tx.loc["janelas_fora_de_eventos", "NZ"]), italico=True, tam=9)
 
 doc.add_heading("5. Por que o detector com HHE falha", level=1)
 par("No treino, todas as janelas com o E congelado (NaN) eram ruído; os terremotos do atr_eq têm os 3 componentes. "
     "O 3C aprendeu o atalho **\"E congelado ⇒ ruído\"**: no 1º semestre a prob. de P fica ≤ 0,001, até no M4,6 a 14 km "
     "da estação. Tirando o E (NZ), o atalho some, e no 2º semestre o NZ rende o mesmo que o 3C.")
 
-doc.add_heading("6. Problemas encontrados (para discutir)", level=1)
-doc.add_heading("6.1 O picker genérico não funciona na ISPT", level=2)
-par("Teste com o PICK_CLF_..._v16 (StationXML, pb_inst=True, a mesma configuração do E3WS_Ecuador.py) nos 8 s "
-    "que terminam na janela que disparou. Prob. máxima de P:")
-tabela(["Caso", "HHE real", "E = cópia do N", "E congelado"], [
-    ["05/09 20:50, M3,9, 64 km (HHE normal)", "0,003", "0,003", "0,977"],
-    ["01/08 10:05, M3,9, 112 km (HHE normal)", "0,002", "0,001", "0,993"],
-    ["13/06 18:10, M4,6, 14 km (E já congelado)", "0,990", "0,001", "0,990"],
-], [7.6, 2.8, 3.2, 3.0])
-par("Com dados reais, o picker dá ~0,001 até em terremotos claros. Só dá ~0,99 com o E congelado (features NaN), "
-    "o que é artefato. A P vira o argmax de uma curva quase plana; mesmo assim M e distância ficaram razoáveis.")
+doc.add_heading("6. Picker e problemas encontrados", level=1)
+doc.add_heading("6.1 Picker: o máximo da curva acerta a P (com correção para o HHE congelado)", level=2)
+par("O valor da curva do PICK_CLF_..._v16 não é uma probabilidade calibrada (na ISPT fica em ~0,001); o que importa é "
+    "a posição do máximo nos 8 s analisados. A P do E3WS foi comparada com um pick independente (AIC no Z, 1–15 Hz) "
+    "nas 10 detecções do NZ:")
+tabela(["Detecções", "P do E3WS − pick AIC", "Com o E trocado por cópia do N"], [
+    ["5 com HHE normal", "−0,13 a 0,00 s", "igual (−0,13 a 0,00 s)"],
+    ["5 com HHE congelado", "−1,74 a −0,64 s (P adiantada)", "−0,14 a 0,00 s"],
+], [5.0, 5.6, 5.6], [(1, 2)])
+par("Com o HHE congelado, as features NaN do E distorcem a curva e o máximo cai antes da chegada. **Correção aplicada "
+    "no e3ws_dia.py:** quando o HHE está congelado, o picker recebe uma cópia do N no lugar do E; assim os 10 picks "
+    "ficam a no máximo 0,14 s do AIC. As rodadas de validação deste relatório são anteriores à correção, então os "
+    "picks e a fonte do 1º semestre nas Tabelas 1 e 2 ainda têm o adiantamento.")
+figura("results/validacao_NZ/conferir_picks.png", "Figura 5. As 10 detecções do NZ (Z, 1–15 Hz). Azul: pick AIC. "
+       "Vermelho tracejado: P do E3WS antes da correção.", 14)
 doc.add_heading("6.2 Baixa sensibilidade para microssismos", level=2)
 par("O gatilho não fica travado (a condição de rearme vale em 99–100 % das janelas). O detector simplesmente "
     "dá P ≈ 0 para eventos pequenos. Dia 195, maiores disparos do STA/LTA clássico (1.592 no dia):")
@@ -217,10 +242,11 @@ par("Causas prováveis: o atr_eq só tem terremotos M ≥ 3, e a máscara do gen
 
 doc.add_heading("7. Questões para o Pablo", level=1)
 item("Usar o NZ para 2014 (e o 3C para anos com o HHE bom)?")
-item("Picker: ele funcionou na SALI? Treinar um picker para a ISPT ou usar um pick clássico (AIC/STA-LTA) dentro da janela?")
+item("A correção do picker (cópia do N quando o HHE está congelado) faz sentido?")
 item("Sensibilidade: aceitar completude ~M3; retreinar com a máscara estrita (STA/LTA 0,5/10 s, que tira os "
      "microssismos do ruído); acrescentar eventos pequenos ao atr_eq; ou complementar com outro método?")
-item("Dados: catálogo IG-EPN 2014 com todas as magnitudes (a cópia atual só tem M ≥ 3,5) e a série de taxa de momento do GNSS.")
+item("Dados: catálogo IG-EPN 2014 com todas as magnitudes (a cópia atual só tem M ≥ 3,5; será pedido pelo formulário "
+     "do IG-EPN) e a série de taxa de momento do GNSS.")
 par("Scripts, logs e o passo a passo para reproduzir: repositório rickalves/E3WS, branch experimentos, pasta "
     "experimentos/exp02_ispt_2014 (GUIA.md, seções D5–D7).", italico=True, tam=9)
 

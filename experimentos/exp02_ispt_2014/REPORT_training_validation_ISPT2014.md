@@ -1,6 +1,7 @@
 # E3WS detector for station ISPT (2014): training and validation
 
-*Experiment 02 · Isla de la Plata, Ecuador · with HHE (3C) × without HHE (NZ) · 2026-11-23*
+*Experiment 02 · Isla de la Plata, Ecuador · with HHE (3C) × without HHE (NZ) · 2026-11-23, revised
+2026-12-01 (false positives, trigger rate and picker)*
 
 ## 1. Summary
 
@@ -14,9 +15,12 @@
   - **NZ found 5 of 9 IG-EPN events**;
   - **3C found only 2 of 9**, and none in the first half of the year, when HHE was frozen (0/5).
 - There was only 1 false alarm in 13 days, an HHE glitch, and it was the same for both detectors.
+  - Per window, 99.99 % of the noise is classified as noise.
+  - NZ triggered on every event within 100 km (3/3).
 - **Proposal: use the NZ detector for 2014.**
-- Two problems need discussion: the generic picker does not work at ISPT, and the detector does not
-  see microearthquakes (section 6).
+- **Picker:** the maximum of the picker curve finds the P arrival (≤ 0.14 s from an AIC pick). Only
+  with a frozen HHE did it pick early, and that has been fixed (section 6.1).
+- **Open problem:** the detector does not see microearthquakes (section 6.2).
 
 ## 2. Context: the HHE channel in 2014
 
@@ -35,7 +39,8 @@
 | Noise | 24 days of 2014, 2 per month, randomly drawn; 13 with frozen HHE | 1,029,441 usable (557,944 with frozen HHE) |
 | Noise used in the final model | sample of the set above (Pablo's baseline) | 900,000 |
 
-- **Windows:** 10 s, with a 1 s step, data resampled to 100 Hz.
+- **Windows:** 10 s, data resampled to 100 Hz. Training noise uses a 2 s step; the validation uses
+  a 1 s step.
 - **Preprocessing:** instrument response removed with the StationXML (to acceleration) and a
   1–7 Hz filter.
 - **Event mask on the noise:** the one from `gen_catag` (recursive STA/LTA 60/240 s, ±60 s). It
@@ -101,8 +106,8 @@ Detectado = detected, Nao detectado = not detected, Sem evento = no event.*
 - **Quiet days:** 1 detection in 6 days (07-14 23:46:56), by both detectors.
   - P and S are clear, with S−P ≈ 2.3 s (~19 km), and E3WS estimated M3.0.
   - It is a real microearthquake (Figure 3).
-- **2014-06-13, NZ only:** detections at 18:40 and 18:45 (M ~3.7, 15–24 km). They look like
-  aftershocks of the M4.6, but they have not yet been checked on the seismogram.
+- **2014-06-13, NZ only:** detections at 18:40 and 18:45 (M ~3.7, 15–24 km). The P arrival is
+  clear on the seismogram (Figure 5); they look like aftershocks of the M4.6.
 - **Only false alarm: 2014-06-13 15:03:26, in both detectors.**
   - It is the moment when HHE freezes again (it jumps to −8.38 million counts).
   - At the same instant, a pulse appears on N and Z.
@@ -131,6 +136,23 @@ raw counts; N and Z are filtered at 1–20 Hz.*
 reasonable. Back-azimuth in the first half of the year is not physically meaningful, because it
 depends on the E component.*
 
+### 4.5 False positives and trigger rate
+
+Threshold 0.80. Outside the 9 catalog events there are 1,121,641 windows in the 13 days.
+
+| | 3C | NZ |
+|---|---|---|
+| Noise windows classified as noise | 99.998 % | 99.989 % |
+| Windows with P ≥ 0.80 outside events | 10 (0.0009 %) | 19 (0.0017 %) |
+| Triggers outside the catalog | 3 (0.23/day) | 5 (0.38/day) |
+| Of these, verified false alarms | 1 (HHE glitch) | 1 (the same) |
+| Catalog events that triggered | 2/9 (22 %) | 5/9 (56 %) |
+| within 100 km | 1/3 | **3/3** |
+| 100 km or more | 1/6 | 2/6 |
+
+*Table 3. Apart from the glitch, the triggers outside the catalog are real M < 3.5 earthquakes, with
+a clear P arrival on the seismogram (Figure 5). Script: `scripts/taxas_deteccao.py`.*
+
 ## 5. Why the detector with HHE fails
 
 - In training, every window with a frozen E (NaN) was noise, while the `atr_eq` earthquakes have
@@ -140,24 +162,30 @@ depends on the E component.*
 - Without E (the NZ detector), the shortcut disappears. In the second half of the year, NZ performs
   the same as 3C.
 
-## 6. Problems found (for discussion)
+## 6. Picker and problems found
 
-### 6.1 The generic picker does not work at ISPT
+### 6.1 Picker: the curve maximum finds the P arrival (with a fix for the frozen HHE)
 
-The test used `PICK_CLF_..._v16` (StationXML, `pb_inst=True`, the same configuration as
-`E3WS_Ecuador.py`) on the 8 s ending at the triggering window. The table shows the maximum P
-probability:
+- The output of `PICK_CLF_..._v16` is not a calibrated probability. At ISPT it stays around ~0.001,
+  but what matters is the **position of the maximum** within the 8 s analyzed.
+- To check this, the E3WS P arrival was compared with an independent pick (AIC on Z, 1–15 Hz) for
+  the 10 NZ detections:
 
-| Case | Real HHE | E = copy of N | Frozen E |
-|---|---|---|---|
-| 09-05 20:50, M3.9, 64 km (normal HHE) | 0.003 | 0.003 | 0.977 |
-| 08-01 10:05, M3.9, 112 km (normal HHE) | 0.002 | 0.001 | 0.993 |
-| 06-13 18:10, M4.6, 14 km (E already frozen) | 0.990 | 0.001 | 0.990 |
+| Detections | E3WS P − AIC pick | With E replaced by a copy of N |
+|---|---|---|
+| 5 with normal HHE | −0.13 to 0.00 s | same (−0.13 to 0.00 s) |
+| 5 with frozen HHE | **−1.74 to −0.64 s** (early P) | −0.14 to 0.00 s |
 
-- With real data, the picker gives ~0.001, even for clear earthquakes.
-- It only gives ~0.99 when E is frozen (NaN features), and that is an artifact.
-- As a result, the P arrival becomes the maximum of an almost flat curve.
-- Even so, magnitude and distance came out reasonable.
+- With a frozen HHE, the NaN E features distort the curve and its maximum falls before the arrival.
+- **Fix applied in `e3ws_dia.py`:** when HHE is frozen, the picker receives a copy of N in place of
+  E. With this, all 10 picks are within 0.14 s of the AIC pick.
+- The validation runs in this report were made before the fix, so the first-half picks and source
+  parameters in Tables 1 and 2 still carry the early pick.
+
+![E3WS picks × AIC](results/validacao_NZ/conferir_picks.png)
+
+*Figure 5. The 10 NZ detections (Z, 1–15 Hz). Blue: AIC pick. Dashed red: E3WS P arrival before
+the fix.*
 
 ### 6.2 Low sensitivity to microearthquakes
 
@@ -179,20 +207,18 @@ probability:
 - **Consequence:** the detector works for events of ~M3 and above, but not for counting the
   island's microseismicity.
 
-## 7. Questions for Pablo
+## 7. Questions
 
 - Use NZ for 2014 (and 3C for the years when HHE is good)?
-- **Picker:**
-  - did it work at SALI?
-  - Is it worth training a picker for ISPT, or should we use a classic pick (AIC/STA-LTA) inside
-    the triggering window?
+- Does the picker fix (copy of N when HHE is frozen) make sense?
 - **Sensitivity — which path?**
   - accept completeness at ~M3;
   - retrain with the strict mask (STA/LTA 0.5/10 s, which removes microearthquakes from the noise);
   - add small events to the `atr_eq`;
   - complement with another method.
 - **Data I need:**
-  - the 2014 IG-EPN catalog with all magnitudes (the current copy only has M ≥ 3.5);
+  - the 2014 IG-EPN catalog with all magnitudes (the current copy only has M ≥ 3.5), to be
+    requested through the IG-EPN download form;
   - the GNSS moment-rate time series.
 
 ---

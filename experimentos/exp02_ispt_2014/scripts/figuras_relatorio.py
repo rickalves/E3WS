@@ -123,7 +123,7 @@ linhas = [                                       # (metrica, 3C, NZ, qual e melh
     ("Erro medio de magnitude (46 s)", ("%.2f (%d ev.)" % (R["3C"]["erro_mag"], R["3C"]["tp"])).replace(".", ",", 1),
      ("%.2f (%d ev.)" % (R["NZ"]["erro_mag"], R["NZ"]["tp"])).replace(".", ",", 1), ""),
     ("Microssismos (< 2 um/s)", "nao detecta", "nao detecta", ""),
-    ("Picker PICK v16 na ISPT", "nao funciona", "nao funciona", ""),
+    ("Pick do E3WS x pick AIC (com correcao)", "<= 0,14 s", "<= 0,14 s", ""),
 ]
 fig, a = plt.subplots(figsize=(9.5, 0.4 * (len(linhas) + 1) + 0.5))   # altura conforme o numero de linhas
 a.axis("off")                                    # tabela sem eixos

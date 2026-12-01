@@ -1,0 +1,11 @@
+﻿Limiar 0.80 | 13 dias de validacao | 9 eventos IG-EPN a < 200 km
+detector                          3C         NZ
+janelas_fora_de_eventos      1121641    1121641
+ruido_como_ruido_%           99.9981    99.9892
+janelas_P>=lim                    10         19
+falso_positivo_janela_%      0.00089    0.00169
+disparos_fora_do_catalogo          3          5
+disparos_fora_por_dia           0.23       0.38
+eventos_achados            2/9 (22%)  5/9 (56%)
+eventos_<100km                   1/3        3/3
+eventos_>=100km                  1/6        2/6

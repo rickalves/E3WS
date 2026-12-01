@@ -327,6 +327,20 @@ python scripts\plot_glitch_hhe.py
   não funciona na ISPT).
 - `plot_glitch_hhe.py`: figura `results/evento_dia164_1503.png`, alarme falso × terremoto real.
 
+**D7e. Perguntas do Pablo** (falsos positivos, taxa de disparo e qualidade do pick):
+```
+python scripts\taxas_deteccao.py results\dias_validacao.csv 0.80 > results\taxas_deteccao.txt
+python scripts\conferir_picks.py results\validacao_NZ > results\conferir_picks_NZ.txt
+python scripts\testar_pick_copia_N.py results\validacao_NZ > results\testar_pick_copia_N.txt
+```
+- `taxas_deteccao.py`: % de ruído classificado como ruído, falsos positivos por janela e por dia, e
+  % de eventos do catálogo com disparo (por distância).
+  **Esperado:** 99,99 % de ruído como ruído; NZ com 5/9 eventos (3/3 a < 100 km).
+- `conferir_picks.py`: P do E3WS × pick AIC. **Esperado:** ≤ 0,14 s com HHE normal; 0,6–1,7 s
+  adiantado com HHE congelado.
+- `testar_pick_copia_N.py`: o mesmo, com o E trocado pelo N. **Esperado:** ≤ 0,14 s em todos.
+  Esta correção já está no `e3ws_dia.py`.
+
 ---
 
 ## Mapa dos arquivos
@@ -354,6 +368,9 @@ python scripts\plot_glitch_hhe.py
 | `scripts/testar_picker.py` | D7d: o picker funciona na ISPT? |
 | `scripts/plot_glitch_hhe.py` | D7d: alarme falso das 15:03 do dia 164 |
 | `RELATORIO_validacao.md` | relatório da validação para o Pablo (3C × NZ) |
+| `scripts/taxas_deteccao.py` | D7e: falsos positivos e taxa de disparo |
+| `scripts/conferir_picks.py` | D7e: pick do E3WS × pick AIC |
+| `scripts/testar_pick_copia_N.py` | D7e: correção do pick com HHE congelado |
 | `scripts/figuras_relatorio.py` | figuras para o Pablo: matrizes de confusão e tabela comparativa (`results/fig_*.png`) |
 | `scripts/gerar_relatorio_docx.py` | relatório Word do treino e da validação (`RELATORIO_treino_validacao_ISPT2014.docx`; precisa de `pip install python-docx`; rode antes o `figuras_relatorio.py`) |
 | `functions/` | funções do E3WS na versão do Pablo (StationXML) |

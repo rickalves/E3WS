@@ -101,6 +101,9 @@ def janela_boa(w):
 def caracterizar(st, fim_janela, M):
     """Picker + fonte para uma deteccao cuja janela termina em fim_janela."""
     st_pick = st.slice(fim_janela - JANELA_PICK, fim_janela).copy()   # ultimos 8 s da janela que disparou
+    e = st_pick.select(channel="HHE")[0]         # componente E desses 8 s
+    if np.ptp(e.data) == 0:                      # HHE congelado? (sem variacao) -> o picker adianta a P 0,6-1,7 s
+        e.data = st_pick.select(channel="HHN")[0].data.copy()   # usa uma copia do N no lugar do E (DIARIO item 15)
     curva = pick_func.PP_pick(st_pick, MOV_TIME, True, M["INV"], M["PICK"], fmin=1.0, fmax=7.0)   # prob. de P a cada 0,1 s
     p = st_pick[0].stats.starttime + np.argmax(curva) * MOV_TIME + 4 - PTRAIN   # instante da onda P (regra do E3WS_rt)
     ev = {"P_AI": str(p), "pick_prob_max": round(float(np.max(curva)), 4)}      # guarda o pick

@@ -22,6 +22,9 @@ Teste de 1,5 h em volta do evento USGS de 2014-06-13 18:10:50 (mb 4,4, 11 km da 
 
 ### 3. Picker e modelos de fonte funcionam (GUIA C3)
 
+> **Correção da correção (2026-12-01, item 15):** o picker funciona. O valor da curva não é uma
+> probabilidade; o pick é o máximo. Só com o HHE congelado ele adianta a P, e isso tem correção.
+>
 > **Correção (2026-11-23, item 13):** o picker **não** funciona na ISPT. Este teste usou o M4,6
 > de 13/06, quando o HHE estava congelado. A prob. alta do picker vinha das features NaN do E, um
 > artefato. Os modelos de fonte continuam dando valores razoáveis.
@@ -295,5 +298,44 @@ estimativas de fonte do 1º semestre devem ser tratadas com cautela (ou usar só
   - conferir a SNR dos eventos perdidos;
   - pôr terremotos **registrados na ISPT** no treino (eventos IG-EPN de outros anos);
   - ou somar ruído da ISPT às formas de onda dos terremotos do treino (data augmentation; exige as
-    formas de onda, não só as features). Antes de rodar o ano inteiro, discutir com o Pablo o
+    formas de onda, não só as features).
+
+## 2026-12-01
+
+### 15. Respostas do Pablo: catálogo, falsos positivos, taxa de disparo e picker
+**Catálogo:** o Pablo não tem um mais completo e sugeriu baixar do IG-EPN.
+- O site tem um formulário em https://www.igepn.edu.ec/catalogos-sismicos/formulario-catalogos-sismicos.
+  A página é montada por JavaScript e talvez exija cadastro. **Preencher no navegador.**
+- Não há serviço FDSN de eventos do IG-EPN.
+- O boletim do ISC (`isc.ac.uk/fdsnws/event`) tem só **13 eventos** em 2014 a < 200 km da ISPT,
+  contra 53 da nossa cópia do IG-EPN. Não serve.
+
+**Falsos positivos e taxa de disparo** (`scripts/taxas_deteccao.py`, saída em
+`results/taxas_deteccao.txt`; limiar 0,80; 13 dias; fora dos 9 eventos do catálogo = 1.121.641 janelas):
+
+| | 3C | NZ |
+|---|---|---|
+| Janelas de ruído classificadas como ruído | 99,998 % | 99,989 % |
+| Janelas com P ≥ 0,80 fora de eventos | 10 (0,0009 %) | 19 (0,0017 %) |
+| Disparos fora do catálogo | 3 (0,23/dia) | 5 (0,38/dia) |
+| Desses, falsos de verdade (conferidos) | 1 (glitch) | 1 (glitch) |
+| Eventos do catálogo com disparo | 2/9 (22 %) | 5/9 (56 %) |
+| a < 100 km | 1/3 | **3/3** |
+| a ≥ 100 km | 1/6 | 2/6 |
+
+- Os outros disparos fora do catálogo são terremotos reais com M < 3,5: 14/07 23:46, 01/08 16:05,
+  13/06 18:40 e 18:45. A figura do picker abaixo mostra P clara em todos.
+
+**Picker: o Pablo tinha razão, e isto corrige o item 13 e o item 3.**
+- A saída do picker não é uma probabilidade calibrada. O que importa é o **máximo** da curva nos 8 s.
+- Teste: `scripts/conferir_picks.py` compara a P do E3WS com um pick AIC no Z (1–15 Hz).
+  Figura: `results/validacao_NZ/conferir_picks.png`.
+  - **HHE normal (5 casos):** a P do E3WS fica a no máximo 0,14 s do AIC. O pick funciona.
+  - **HHE congelado (5 casos):** a P sai **0,64–1,74 s adiantada**, antes da chegada.
+- **Correção** (`scripts/testar_pick_copia_N.py`): trocar o E por uma cópia do N, só no picker,
+  deixa os 10 picks a no máximo 0,14 s do AIC. Com o HHE normal, a troca não muda nada.
+- **Aplicado no `e3ws_dia.py`:** se o HHE está congelado nos 8 s do picker, usa uma cópia do N.
+  - Vale para as próximas rodadas.
+  - As pastas `validacao_*` foram geradas antes da correção, então os picks e a fonte do 1º semestre
+    nelas ainda têm o adiantamento. Antes de rodar o ano inteiro, discutir com o Pablo o
   picker e a sensibilidade (item 12).

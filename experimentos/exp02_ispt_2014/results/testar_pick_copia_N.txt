@@ -1,0 +1,10 @@
+﻿2014-01-02T08:43:07 HHE congelado=True   dif original -0.64 s | dif com E=copia de N -0.04 s
+2014-06-13T15:03:29 HHE congelado=False  dif original -0.07 s | dif com E=copia de N -0.07 s
+2014-06-13T18:10:52 HHE congelado=True   dif original -1.00 s | dif com E=copia de N -0.00 s
+2014-06-13T18:40:29 HHE congelado=True   dif original -0.64 s | dif com E=copia de N -0.04 s
+2014-06-13T18:45:52 HHE congelado=True   dif original -1.21 s | dif com E=copia de N -0.11 s
+2014-06-13T19:16:22 HHE congelado=True   dif original -1.74 s | dif com E=copia de N -0.14 s
+2014-07-14T23:46:59 HHE congelado=False  dif original -0.13 s | dif com E=copia de N -0.13 s
+2014-08-01T10:05:54 HHE congelado=False  dif original -0.03 s | dif com E=copia de N -0.03 s
+2014-08-01T16:05:03 HHE congelado=False  dif original -0.00 s | dif com E=copia de N -0.00 s
+2014-09-05T20:50:49 HHE congelado=False  dif original -0.12 s | dif com E=copia de N -0.12 s
