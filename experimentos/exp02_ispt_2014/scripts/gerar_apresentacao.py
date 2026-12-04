@@ -316,20 +316,14 @@ if os.path.exists("results/fig48_ispt_2014.png"):   # ano inteiro
              "gráfico fica cheio como o da SALI.")
 if os.path.exists("results/fig48_ispt_junho.png"):  # zoom de 13-14 de junho
     s = slide("Zoom: the 13–14 June 2014 sequence", "First catalog results")
-    s.shapes.add_picture("results/fig48_ispt_junho.png", Inches(0.45), Inches(1.6), height=Inches(5.05))
-    cartao(s, 9.6, 1.85, 3.15, 4.75, nome="what we see")
-    texto(s, "What we see", 9.85, 2.0, 2.7, 0.5, tam=20, cor=AZUL, negrito=True)
-    texto(s, ["M4.6 and M3.8 found, magnitudes within 0.1–0.3",
-              "2 aftershocks the catalog does not list",
-              "1 real event on 14 Jun, ~20 km, not in the catalog",
-              "1 false alarm: HHE glitch at 15:03",
-              "Missed: 14 Jun 22:38 (> 120 km)"], 9.85, 2.6, 2.75, 3.9, tam=16, cor=TINTA)
+    fig = s.shapes.add_picture("results/fig48_ispt_junho.png", Inches(0), Inches(1.6), height=Inches(5.05))
+    fig.left = int((pres.slide_width - fig.width) / 2)   # centraliza (sem quadro ao lado; detalhes nas notas)
     texto(s, "All detections are within ~25 km of ISPT (dark colors): the station sees the local sequence well.",
           0.6, 6.7, 12.1, 0.6, tam=16, cor=CINZA)
     notas(s, "Zoom na sequência de 13 de junho. O E3WS acha o M4,6 e o M3,8 do catálogo com magnitude parecida, "
              "mais duas réplicas e um evento em 14 de junho que o catálogo não tem. O x laranja é o glitch do canal E. "
              "Todas as detecções estão perto da estação (cores escuras): é exatamente o tipo de enxame local que "
-             "queremos comparar com os slow slips.")
+             "queremos comparar com os slow slips. O círculo cinza das 22:38 de 14/06 (a mais de 120 km) foi perdido.")
 
 # ===================== Limitacoes =====================
 s = slide("Limitations of the experiment", "Limitations")
