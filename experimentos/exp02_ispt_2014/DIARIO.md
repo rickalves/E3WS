@@ -358,6 +358,12 @@ estimativas de fonte do 1º semestre devem ser tratadas com cautela (ou usar só
   - Os dias em volta de 13/06 (160, 162–166) foram refeitos com **6 processos em prioridade baixa**
     (`results/dias_junho2014_seq.csv`).
   - **Regra prática:** no máximo 6 processos do `e3ws_dia.py` neste PC.
+  - **Resultado** (`results/junho2014_NZ_seq_log.txt`): ~47 min por dia com 6 processos.
+    - **Total:** 6 detecções em 9 dias (155, 157, 160–166).
+    - **13/06:** M4,6 (18:10), réplicas às 18:40 e 18:45, M3,8 (19:16) e o glitch das 15:03.
+    - **14/06 04:59:** um terremoto **real fora do catálogo** (P e S nítidas, S−P ≈ 3 s, ~20 km).
+    - **Perdidos:** os eventos do catálogo de 11/06 e de 14/06 22:38, a mais de 120 km.
+    - **Picks:** já com a correção do HHE congelado (o M4,6 tem P em 18:10:49,0, igual ao AIC).
 - **Catálogo:** o IG-EPN não oferece serviço FDSN, e o ISC só tem 13 eventos. Fica pendente o
   formulário do IG-EPN. Antes de rodar o ano inteiro, discutir com o Pablo o
   picker e a sensibilidade (item 12).

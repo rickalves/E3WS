@@ -332,7 +332,7 @@ if any(f.endswith("det_2014164.csv") for f in arqs):   # so mostra se o dia 13/0
     c = c[(c.t >= "2014-06-01") & (c.t < "2014-07-01")].copy()
     c["dist"] = [gps2dist_azimuth(STA_LAT, STA_LON, a, b)[0] / 1000 for a, b in zip(c.latitude_value, c.longitude_value)]
     c = c[c.dist <= 200]; c["dia"] = c.t.dt.dayofyear
-    s = slide("June 2014 with the N+Z detector: %d days processed" % len(feitos), "First catalog results")
+    s = slide("June 2014: the 13 June sequence and one event missing from the catalog", "First catalog results")
     d2 = CategoryChartData(); d2.categories = [UTCDateTime(year=2014, julday=d).strftime("%d %b") for d in feitos]
     d2.add_series("IG-EPN events (M ≥ 3.5, < 200 km)", [int((c.dia == d).sum()) for d in feitos])
     d2.add_series("E3WS-ISPT detections (N+Z)", [int((det.dia == d).sum()) for d in feitos])
@@ -351,14 +351,16 @@ if any(f.endswith("det_2014164.csv") for f in arqs):   # so mostra se o dia 13/0
     n_cat = int(c.dia.isin(feitos).sum())         # eventos do catalogo nos dias processados
     cartao(s, 9.6, 1.85, 3.15, 2.1, nome="det total")
     texto(s, str(len(det)), 9.9, 2.0, 2.6, 0.9, tam=44, cor=AZUL, negrito=True)
-    texto(s, "detections (not yet reviewed)", 9.9, 2.95, 2.7, 0.9, tam=16, cor=CINZA)
+    texto(s, "detections in %d days (1 is the HHE glitch)" % len(feitos), 9.9, 2.95, 2.7, 0.9, tam=16, cor=CINZA)
     cartao(s, 9.6, 4.2, 3.15, 2.1, nome="cat total")
     texto(s, str(n_cat), 9.9, 4.35, 2.6, 0.9, tam=44, cor=LARANJA, negrito=True)
     texto(s, "IG-EPN events on the same days", 9.9, 5.3, 2.7, 0.9, tam=16, cor=CINZA)
-    texto(s, "Picker fix included. Expected false-alarm rate: about 0.1–0.4 per day.", 0.6, 6.7, 12.1, 0.5,
-          tam=16, cor=CINZA)
-    notas(s, "Primeiros dias de junho de 2014 processados com o detector final (N+Z e pick corrigido). As "
-             "detecções ainda não foram revisadas uma a uma.")
+    texto(s, "14 Jun: the detection (04:59, clear P and S, ~20 km) is not in the catalog; the catalog event that day "
+             "(22:38) and on 11 Jun are > 120 km away and were missed.", 0.6, 6.65, 12.1, 0.7, tam=16, cor=CINZA)
+    notas(s, "Dias de junho processados com o detector final (N+Z e pick corrigido). Em 13 de junho ele pega o "
+             "M4,6 e três réplicas (e o glitch das 15:03). Em 14 de junho achou um terremoto real, a uns 20 km, "
+             "que não está no catálogo: conferi no sismograma (P e S nítidas). Os eventos do catálogo que ele "
+             "perdeu estão a mais de 120 km.")
 
 # ===================== 12. Limitacoes =====================
 s = slide("Limitations of the experiment", "Limitations")

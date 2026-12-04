@@ -1,0 +1,7 @@
+Dias a processar (6): [160, 162, 163, 164, 165, 166] | limiar 0.80 | detector NZ
+  dia 160: 86389 janelas boas, 0 deteccoes, 46.8 min
+  dia 162: 86390 janelas boas, 0 deteccoes, 46.4 min
+  dia 163: 86389 janelas boas, 0 deteccoes, 46.7 min
+  dia 164: 85964 janelas boas, 5 deteccoes, 46.6 min
+  dia 165: 86390 janelas boas, 1 deteccoes, 46.7 min
+  dia 166: 86389 janelas boas, 0 deteccoes, 46.6 min
