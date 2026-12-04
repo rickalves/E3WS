@@ -298,10 +298,10 @@ if os.path.exists("results/fig_matriz_jul_dez_3C.png"):
     s = slide("Confusion matrix: E3WS detections, Jul–Dec 2014 (3C)", "Results")
     fig = s.shapes.add_picture("results/fig_matriz_jul_dez_3C.png", Inches(0), Inches(1.6), height=Inches(5.1))
     fig.left = int((pres.slide_width - fig.width) / 2)   # centraliza
-    notas(s, "Uma única matriz, no formato da Tabela 2 do artigo, para o período com os 3 canais bons. Coluna da "
-             "esquerda: os 26 eventos do catálogo IG-EPN a até 200 km (quantos o E3WS detectou e quantos perdeu). "
-             "Coluna da direita: as janelas de 10 s dos 6 dias rodados em contínuo (quantas viraram falso alarme). "
-             "Embaixo: detecções que são terremotos reais mas não estão no catálogo.")
+    notas(s, "Matriz só das detecções (a célula ruído-ruído não entra: o que não foi detectado já é ruído). "
+             "O E3WS detectou 16 terremotos: 14 do catálogo e 2 reais que o catálogo não tem, conferidos no "
+             "sismograma. Perdeu 12 eventos do catálogo e não teve nenhum falso alarme nos 6 dias rodados em "
+             "contínuo. Precisão de 100%: tudo o que ele detecta é terremoto. Recall de 54% contra o catálogo.")
 
 # ===================== 11. Versao da Figura 4.8 da tese: jul-dez, 3 canais bons, detector 3C =====================
 # figura feita por scripts/figura_48_jul_dez.py (rode antes fonte_eventos_catalogo.py e e3ws_dia.py)
