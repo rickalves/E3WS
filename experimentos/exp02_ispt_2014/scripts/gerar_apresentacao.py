@@ -11,6 +11,7 @@ Uso (a partir de experimentos/exp02_ispt_2014):
 Saida: APRESENTACAO_ISPT2014_EN.pptx
 Antes, rode: metricas_artigo.py e taxas_deteccao.py. O slide de junho usa results/junho2014_NZ.
 """
+import os                                        # conferir se arquivos existem
 import glob                                      # listar arquivos
 import json                                      # ler as metricas
 import pandas as pd                              # tabelas
@@ -24,7 +25,8 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR  # alinhamento
 from pptx.chart.data import CategoryChartData    # dados de grafico
 from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION, XL_LABEL_POSITION   # opcoes de grafico
 
-SAIDA = "APRESENTACAO_ISPT2014_EN.pptx"          # arquivo gerado
+import sys                                        # argumentos
+SAIDA = sys.argv[1] if len(sys.argv) > 1 else "APRESENTACAO_ISPT2014_EN.pptx"   # arquivo gerado (opcional: outro nome)
 CAT = "D:/Downloads/E3WS_Ecuador/E3WS_Ecuador/old/Catalogo/pb_csv/cat_origen_2012_sep2023.txt"   # IG-EPN
 STA_LAT, STA_LON = -1.262263, -81.0748           # posicao da ISPT
 FONTE = "Arial"                                  # fonte unica
@@ -362,7 +364,42 @@ if any(f.endswith("det_2014164.csv") for f in arqs):   # so mostra se o dia 13/0
              "que não está no catálogo: conferi no sismograma (P e S nítidas). Os eventos do catálogo que ele "
              "perdeu estão a mais de 120 km.")
 
-# ===================== 12. Limitacoes =====================
+# ===================== 12-13. Versao da Figura 4.8 da tese (se a figura existir) =====================
+# figuras feitas por scripts/figura_tipo_48.py (rode antes); proporcao ~1,83 : 1
+if os.path.exists("results/fig48_ispt_2014.png"):   # ano inteiro
+    s = slide("ISPT version of thesis Fig. 4.8, without moment rate", "First catalog results")
+    s.shapes.add_picture("results/fig48_ispt_2014.png", Inches(0.45), Inches(1.6), height=Inches(5.05))
+    cartao(s, 9.6, 1.85, 3.15, 4.75, nome="how to read")
+    texto(s, "How to read", 9.85, 2.0, 2.7, 0.5, tam=20, cor=AZUL, negrito=True)
+    texto(s, ["Filled dot: E3WS detection; color = distance estimated by E3WS",
+              "Grey ring: IG-EPN catalog event (≤ 200 km)",
+              "Blue band: day already processed (20 of 365)",
+              "Red strip: place for the GNSS moment rate"], 9.85, 2.6, 2.75, 3.9, tam=16, cor=TINTA)
+    texto(s, "Same axes as the thesis: time vs E3WS magnitude, colored by E3WS distance. "
+             "Running the whole year will fill the plot.", 0.6, 6.7, 12.1, 0.6, tam=16, cor=CINZA)
+    notas(s, "Esta é a versão para a ISPT do gráfico mais importante da tese do Pablo (Figura 4.8, SALI 2013-2021): "
+             "tempo no eixo x, magnitude do E3WS no y, cor = distância estimada pelo E3WS. Ainda falta a taxa de "
+             "momento do GNSS (faixa vermelha, é o que pedimos ao Nocquet) e só 20 dos 365 dias foram processados "
+             "(faixas azuis). Os círculos cinza são o catálogo IG-EPN para comparação. Com o ano todo rodado, o "
+             "gráfico fica cheio como o da SALI.")
+if os.path.exists("results/fig48_ispt_junho.png"):  # zoom de 13-14 de junho
+    s = slide("Zoom: the 13–14 June 2014 sequence", "First catalog results")
+    s.shapes.add_picture("results/fig48_ispt_junho.png", Inches(0.45), Inches(1.6), height=Inches(5.05))
+    cartao(s, 9.6, 1.85, 3.15, 4.75, nome="what we see")
+    texto(s, "What we see", 9.85, 2.0, 2.7, 0.5, tam=20, cor=AZUL, negrito=True)
+    texto(s, ["M4.6 and M3.8 found, magnitudes within 0.1–0.3",
+              "2 aftershocks the catalog does not list",
+              "1 real event on 14 Jun, ~20 km, not in the catalog",
+              "1 false alarm: HHE glitch at 15:03",
+              "Missed: 14 Jun 22:38 (> 120 km)"], 9.85, 2.6, 2.75, 3.9, tam=16, cor=TINTA)
+    texto(s, "All detections are within ~25 km of ISPT (dark colors): the station sees the local sequence well.",
+          0.6, 6.7, 12.1, 0.6, tam=16, cor=CINZA)
+    notas(s, "Zoom na sequência de 13 de junho. O E3WS acha o M4,6 e o M3,8 do catálogo com magnitude parecida, "
+             "mais duas réplicas e um evento em 14 de junho que o catálogo não tem. O x laranja é o glitch do canal E. "
+             "Todas as detecções estão perto da estação (cores escuras): é exatamente o tipo de enxame local que "
+             "queremos comparar com os slow slips.")
+
+# ===================== Limitacoes =====================
 s = slide("Limitations of the experiment", "Limitations")
 lista(s, ["**Sensitivity:** the detector responds to M ~3 and above; micro-earthquakes (≤ 2 µm/s) get P ≈ 0, "
           "so it cannot yet measure micro-seismicity rates",
@@ -377,7 +414,7 @@ notas(s, "Seja direto sobre as limitações. A principal: o detector ainda não 
          "justamente os mais importantes para estudar os slow slips. A causa provável está no conjunto de "
          "treino, e é aí que precisamos de ajuda.")
 
-# ===================== 13. Apoio e proximos passos =====================
+# ===================== Apoio e proximos passos =====================
 s = slide("Support needed and next steps", "Next steps")
 cartao(s, 0.6, 1.95, 6.0, 4.9, cor=RGBColor(0xFB, 0xEE, 0xE8), nome="support")
 texto(s, "Support needed", 0.9, 2.15, 5.5, 0.5, tam=22, cor=LARANJA, negrito=True)

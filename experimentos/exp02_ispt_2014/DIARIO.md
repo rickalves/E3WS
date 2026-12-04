@@ -367,3 +367,16 @@ estimativas de fonte do 1º semestre devem ser tratadas com cautela (ou usar só
 - **Catálogo:** o IG-EPN não oferece serviço FDSN, e o ISC só tem 13 eventos. Fica pendente o
   formulário do IG-EPN. Antes de rodar o ano inteiro, discutir com o Pablo o
   picker e a sensibilidade (item 12).
+
+## 17. Versão da Figura 4.8 da tese para a ISPT (04/12/2026)
+
+- **Pedido:** refazer, para a ISPT, o gráfico principal da seção 4.3 da tese (Figura 4.8, p. 122 do PDF:
+  SALI, 2013–2021), ainda sem a taxa de momento do GNSS.
+- **Script:** `scripts/figura_tipo_48.py <cat_origen>` → `results/fig48_ispt_2014.png` e `results/fig48_ispt_junho.png`.
+  - Mesmos eixos da tese: tempo × magnitude do E3WS, cor = distância estimada pelo E3WS (modelos de 46 s).
+  - Junta as deteccões N+Z da validação e de junho (20 dias). Nos dias rodados duas vezes, fica a rodada de junho.
+  - Círculos cinza: catálogo IG-EPN a até 200 km (53 eventos em 2014). Faixas azuis: dias processados.
+  - Faixa vermelha vazia em cima: lugar da taxa de momento (dados a pedir ao Nocquet).
+  - O glitch de 13/06 15:03 aparece como "x" (falso alarme).
+- **Apresentação:** dois slides novos antes das limitações (ano inteiro e zoom em 13–14/06). Total: 15 slides.
+  `gerar_apresentacao.py` agora aceita um nome de saída opcional (útil quando o .pptx está aberto no PowerPoint).
