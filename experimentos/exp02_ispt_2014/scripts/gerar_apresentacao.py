@@ -322,14 +322,12 @@ if os.path.exists("results/fig48_ispt_jul_dez_3C.png"):
 
 # ===================== 11b. Sismogramas de um dia, no modelo da Figura 4.10 da tese =====================
 # figura feita por scripts/figura_410_ispt.py <dia> (DIA_410 = dia escolhido)
-DIA_410, ZOOM_410 = 311, "_13.3833h-13.4833h"     # dia e zoom mostrados (13:23-13:29, M4.0 a 24 km)
+DIA_410, ZOOM_410 = 311, "_13.4208h-13.4375h"     # dia e zoom mostrados (13:25:15-13:26:15, M4.0 a 24 km)
 if os.path.exists("results/fig410_ispt_dia%03d%s.png" % (DIA_410, ZOOM_410)):
-    s = slide("ISPT waveforms, as in thesis Fig. 4.10: M4.0, 7 Nov 2014", "First catalog results")
-    fig = s.shapes.add_picture("results/fig410_ispt_dia%03d%s.png" % (DIA_410, ZOOM_410), Inches(0), Inches(1.55), height=Inches(5.15))
+    s = slide("Waveforms as in thesis Fig. 4.10: M4.0 at 24 km, 7 Nov 2014", "First catalog results")
+    fig = s.shapes.add_picture("results/fig410_ispt_dia%03d%s.png" % (DIA_410, ZOOM_410), Inches(0), Inches(1.5), width=Inches(12.6))
     fig.left = int((pres.slide_width - fig.width) / 2)   # centraliza
-    texto(s, "6-minute zoom. Columns: raw, 1–7 Hz, 10–45 Hz. Orange: E3WS detection (P pick); "
-             "dotted: IG-EPN origin time (event at 24 km).",
-          0.6, 6.75, 12.1, 0.7, tam=16, cor=CINZA)
+    # sem rodape: a figura ocupa a largura do slide e a legenda dela explica as linhas
     notas(s, "Mesmo formato da Figura 4.10 da tese (que mostra ISPT e SALN em 6 de fevereiro de 2013), aqui só "
              "com a ISPT: um dia inteiro, três componentes, sem filtro, 1-7 Hz e 10-45 Hz. As linhas laranja são "
              "as detecções do E3WS e as pontilhadas são os eventos do catálogo. Serve para conferir a olho que as "
@@ -353,24 +351,29 @@ notas(s, "Seja direto sobre as limitações. A principal: o detector ainda não 
 
 # ===================== Apoio e proximos passos =====================
 s = slide("Support needed and next steps", "Next steps")
-cartao(s, 0.6, 1.95, 6.0, 4.9, cor=RGBColor(0xFB, 0xEE, 0xE8), nome="support")
-texto(s, "Support needed", 0.9, 2.15, 5.5, 0.5, tam=22, cor=LARANJA, negrito=True)
+texto(s, "**Main goal:** improve E3WS and build an E3WS model that detects **micro-seismicity** at ISPT",
+      0.6, 1.75, 12.1, 0.5, tam=20, cor=TINTA)
+cartao(s, 0.6, 2.45, 7.6, 4.6, cor=RGBColor(0xFB, 0xEE, 0xE8), nome="support")
+texto(s, "Support needed", 0.9, 2.6, 7.0, 0.5, tam=22, cor=LARANJA, negrito=True)
 lista(s, ["**Quentin Bletery:** advice on training E3WS with **small, local earthquakes** "
-          "(ISPT events, data augmentation) to reach micro-seismicity",
-          "**Jean-Mathieu Nocquet:** the **GNSS moment-rate time series** for La Plata "
-          "(2014 and other years) and the **SSE timing**"],
-      0.9, 2.8, 5.4, 3.9, tam=18, espaco=14)
-cartao(s, 6.9, 1.95, 5.85, 4.9, nome="next")
-texto(s, "Next steps", 7.2, 2.15, 5.3, 0.5, tam=22, cor=AZUL, negrito=True)
-lista(s, ["Retrain with ISPT earthquakes and a stricter noise mask",
+          "(ISPT events, data augmentation)",
+          "**Quentin Bletery:** access to the **supercomputer** to run the tests on **all years** of ISPT data",
+          "**Jean-Mathieu Nocquet:** the **GNSS moment-rate series** and **SSE timing** for La Plata",
+          "**Jean-Mathieu Nocquet:** advice on how to **correlate GNSS / SSE with the E3WS detections**"],
+      0.9, 3.2, 7.0, 3.8, tam=17, espaco=10)
+cartao(s, 8.45, 2.45, 4.3, 4.6, nome="next")
+texto(s, "Next steps", 8.7, 2.6, 3.9, 0.5, tam=22, cor=AZUL, negrito=True)
+lista(s, ["Retrain with ISPT earthquakes",
           "Honest test: split noise by day",
-          "Run all of 2014 and review detections",
-          "Full IG-EPN catalog → completeness (Mc)",
-          "Rate vs GNSS moment rate (cross-correlation)"],
-      7.2, 2.8, 5.3, 3.9, tam=18)
-notas(s, "Feche pedindo apoio, por pessoa: ao Quentin Bletery, orientação para treinar o E3WS com terremotos "
-         "pequenos e locais (é a limitação principal); ao Jean-Mathieu Nocquet, a série de taxa de momento do GNSS "
-         "e as datas dos slow slips (os dois colaboram na seção 4.3 da tese do Pablo). Depois, os próximos passos.")
+          "Run all years on the cluster",
+          "Full IG-EPN catalog → Mc",
+          "Rate vs GNSS moment rate"],
+      8.7, 3.2, 3.9, 3.8, tam=17, espaco=10)
+notas(s, "Feche com o objetivo principal: melhorar o E3WS e criar um modelo que detecte microssismicidade na ISPT. "
+         "Apoio, por pessoa: ao Quentin Bletery, orientação para treinar o E3WS com terremotos pequenos e locais e "
+         "acesso ao supercomputador para rodar todos os anos (no PC leva ~45 min por dia de dado); ao Jean-Mathieu "
+         "Nocquet, a série de taxa de momento do GNSS, as datas dos slow slips e orientação sobre como correlacionar "
+         "GNSS/SSE com as detecções do E3WS (os dois colaboram na seção 4.3 da tese do Pablo). Depois, os próximos passos.")
 
 pres.save(SAIDA)                                 # grava
 print("Apresentacao salva em", SAIDA, "|", len(pres.slides), "slides")

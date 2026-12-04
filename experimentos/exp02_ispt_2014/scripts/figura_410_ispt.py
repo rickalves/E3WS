@@ -40,7 +40,7 @@ t_det = pd.to_datetime(det.P_AI).dt.tz_localize(None)   # horas das deteccoes
 print("dia %d: %d eventos do catalogo, %d deteccoes do E3WS" % (dia, len(cat), len(det)))
 
 FILTROS = [("raw, demeaned", None), ("1-7 Hz", (1, 7)), ("10-45 Hz", (10, 45))]   # colunas
-fig, ax = plt.subplots(3, 3, figsize=(16, 8.5), sharex=True)   # 3 x 3 paineis
+fig, ax = plt.subplots(3, 3, figsize=(18, 8.2), sharex=True)   # 3 x 3 paineis
 for i, ch in enumerate(["HHE", "HHN", "HHZ"]):   # linhas
     st0 = obspy.read(B.format(c=ch, d=dia)).merge(fill_value=0)   # le o dia (buracos = 0)
     ini = obspy.UTCDateTime(2014, julday=dia) + h0 * 3600   # inicio do intervalo
@@ -51,7 +51,7 @@ for i, ch in enumerate(["HHE", "HHN", "HHZ"]):   # linhas
         if banda:                                # filtra
             tr.taper(0.001)
             tr.filter("bandpass", freqmin=banda[0], freqmax=banda[1])
-        bloco = 125 if h1 - h0 >= 1 else 5       # amostras por barra: 1 s (dia/horas) ou 0,04 s (zoom de minutos)
+        bloco = 125 if h1 - h0 >= 1 else 1       # amostras por barra: 1 s (dia/horas) ou cada amostra (zoom de minutos)
         n = tr.stats.npts // bloco * bloco       # amostras em blocos inteiros
         x = tr.data[:n].reshape(-1, bloco)       # uma linha por bloco
         t = pd.Timestamp(str(tr.stats.starttime)[:19]) + pd.to_timedelta(np.arange(len(x)) * bloco / 125, unit="s")   # hora de cada bloco
@@ -73,11 +73,12 @@ for i, ch in enumerate(["HHE", "HHN", "HHZ"]):   # linhas
         if h1 - h0 >= 12:                        # dia inteiro: marca a cada 6 h
             a.xaxis.set_major_locator(mdates.HourLocator(byhour=[0, 6, 12, 18]))
         else:                                    # zoom: deixa o matplotlib escolher (minutos)
-            a.xaxis.set_major_locator(mdates.MinuteLocator(interval=2))   # marca a cada 2 min
+            a.xaxis.set_major_locator(mdates.SecondLocator(bysecond=[0, 20, 40]))   # marca a cada 20 s
+            a.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M:%S"))
     ax[i, 0].set_ylabel("Counts")
 for a in ax[2]:
     a.set_xlabel("Time (UTC), %s" % t[0].strftime("%d %b %Y"))
-leg = [plt.Line2D([], [], color="#e4572e", lw=2, label="E3WS detection (3C)"),
+leg = [plt.Line2D([], [], color="#e4572e", lw=2, label="E3WS P pick (3C detection)"),
        plt.Line2D([], [], color="black", lw=1.5, ls=":", label="IG-EPN catalog (≤ 200 km)")]
 fig.legend(handles=leg, loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.04))
 plt.tight_layout()
