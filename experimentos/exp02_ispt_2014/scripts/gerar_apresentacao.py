@@ -305,13 +305,8 @@ notas(s, "Esquerda: a matriz no formato da Tabela 2 do artigo, quase perfeita. D
 # figuras feitas por scripts/figura_tipo_48.py (rode antes); proporcao ~1,83 : 1
 if os.path.exists("results/fig48_ispt_2014.png"):   # ano inteiro
     s = slide("ISPT version of thesis Fig. 4.8 (SALI)", "First catalog results")
-    s.shapes.add_picture("results/fig48_ispt_2014.png", Inches(0.45), Inches(1.6), height=Inches(5.05))
-    cartao(s, 9.6, 1.85, 3.15, 4.75, nome="how to read")
-    texto(s, "How to read", 9.85, 2.0, 2.7, 0.5, tam=20, cor=AZUL, negrito=True)
-    texto(s, ["Filled dot: E3WS detection; color = distance estimated by E3WS",
-              "Grey ring: IG-EPN catalog event (≤ 200 km)",
-              "Blue band: day already processed (20 of 365)",
-              "GNSS moment rate: pending (J.-M. Nocquet)"], 9.85, 2.6, 2.75, 3.9, tam=16, cor=TINTA)
+    fig = s.shapes.add_picture("results/fig48_ispt_2014.png", Inches(0), Inches(1.6), height=Inches(5.05))
+    fig.left = int((pres.slide_width - fig.width) / 2)   # centraliza (sem quadro ao lado: a legenda basta)
     texto(s, "Same axes as the thesis: time vs E3WS magnitude, colored by E3WS distance. "
              "Running the whole year will fill the plot.", 0.6, 6.7, 12.1, 0.6, tam=16, cor=CINZA)
     notas(s, "Esta é a versão para a ISPT do gráfico mais importante da tese do Pablo (Figura 4.8, SALI 2013-2021): "
