@@ -17,6 +17,7 @@ import pandas as pd                              # tabelas
 import matplotlib                                # graficos
 matplotlib.use("Agg")                            # desenha sem abrir janela
 import matplotlib.pyplot as plt                  # graficos
+plt.rcParams.update({"font.family": "Arial", "font.size": 17})   # letras grandes (a figura vai num slide)
 from obspy.geodetics import gps2dist_azimuth     # distancia entre dois pontos na Terra
 
 STA_LAT, STA_LON = -1.262263, -81.0748           # posicao da ISPT
@@ -40,11 +41,11 @@ for a in ax:                                     # faixa cinza no ano de 2014
 tam = 6 * 2.2 ** (sel.magnitude_value_M - 3.5)   # tamanho do ponto cresce com a magnitude
 ax[0].scatter(sel.t, sel.latitude_value, s=tam, color=AZUL, alpha=0.6, edgecolor="white", lw=0.4)
 ax[0].axhline(STA_LAT, color=TINTA2, lw=0.8, ls="--")   # latitude da ISPT
-ax[0].text(sel.t.min(), STA_LAT + 0.03, "ISPT latitude", fontsize=8, color=TINTA2)
-ax[0].text(pd.Timestamp("2014-07-01"), ax[0].get_ylim()[1], "2014", ha="center", va="top", fontsize=9, color=TINTA2)
+ax[0].text(sel.t.min(), STA_LAT + 0.03, "ISPT latitude", fontsize=15, color=TINTA2)
+ax[0].text(pd.Timestamp("2014-07-01"), ax[0].get_ylim()[1], "2014", ha="center", va="top", fontsize=16, color=TINTA2)
 ax[0].set_ylabel("Epicenter latitude (°)")
 ax[0].set_title("IG-EPN catalog, events within %d km of ISPT (M ≥ 3.5 copy), %d events" % (R, len(sel)),
-                fontsize=11, loc="left")
+                fontsize=18, loc="left")
 mes = sel.set_index("t").resample("MS").size()   # numero de eventos por mes
 ax[1].bar(mes.index, mes.values, width=25, color=AZUL)   # barras mensais
 ax[1].set_ylabel("Events / month")

@@ -170,6 +170,18 @@ texto(s, ["East channel (HHE) **frozen from 1 Jan to 8 Jul 2014**",
 notas(s, "A estação fica na própria ilha, em cima da zona de slow slip, por isso pode ver eventos pequenos. "
          "O problema dos dados: o canal leste ficou travado no primeiro semestre, e isso afeta o detector.")
 
+# ===================== 3b. Contexto: sismicidade do catalogo IG-EPN perto da ISPT, 2012-2023 =====================
+# figura feita por scripts/contexto_catalogo_igepn.py (raio de 100 km)
+if os.path.exists("results/contexto_igepn_2012_2023.png"):
+    s = slide("IG-EPN seismicity within 100 km of ISPT, 2012–2023", "Context")
+    fig = s.shapes.add_picture("results/contexto_igepn_2012_2023.png", Inches(0), Inches(1.6), height=Inches(5.0))
+    fig.left = int((pres.slide_width - fig.width) / 2)   # centraliza
+    texto(s, "2014 (grey band) is a quiet year in the catalog: 24 events within 100 km, against 156 in 2016 "
+             "(Pedernales aftershocks). Catalog copy with M ≥ 3.5 only.", 0.6, 6.65, 12.1, 0.7, tam=16, cor=CINZA)
+    notas(s, "Contexto: catálogo do IG-EPN a até 100 km da ISPT, de 2012 a 2023. Em cima, latitude do epicentro "
+             "ao longo do tempo; embaixo, eventos por mês. 2014 (faixa cinza) é um ano calmo no catálogo: só 24 "
+             "eventos. Por isso um catálogo mais completo, feito com a própria estação, é importante.")
+
 # ===================== 4. O que o Pablo pediu =====================
 s = slide("What Pablo asked, and where each item stands", "Requests from the co-advisor")
 pedidos = [["Request", "Status"],
@@ -194,8 +206,9 @@ exps = [["#", "Experiment", "Data analysed", "Run time"],
         ["5", "Train detector without HHE (N+Z, 90 features)", "same set", "11.1 min"],
         ["6", "Full-day validation, both detectors", "13 days × 86,400 windows × 2", "~60 min/day"],
         ["7", "Diagnostics: probabilities, picker, glitch", "13 days + 10 detections", "~1 h"],
-        ["8", "June 2014 with N+Z (in progress)", "up to 30 days", "~1 h/day"]]
-tabela(s, exps, 0.6, 1.9, [0.5, 5.3, 4.4, 1.9], alt_linha=0.55, tam=17, centro_desde=3)
+        ["8", "June 2014 with N+Z", "9 full days", "~47 min/day"],
+        ["9", "Jul–Dec 2014 (3 channels OK) with 3C", "26 catalog events + 6 full days", "~1 h"]]
+tabela(s, exps, 0.6, 1.9, [0.5, 5.3, 4.4, 1.9], alt_linha=0.5, tam=17, centro_desde=3)
 notas(s, "Os experimentos na ordem. Destaque: o treino é rápido na GPU (11 a 23 minutos); o que demora é "
          "rodar dias inteiros (cerca de 1 hora por dia por processo), porque o detector analisa 86.400 "
          "janelas por dia.")
@@ -279,51 +292,48 @@ notas(s, "Tabela no mesmo formato do artigo do E3WS. No teste os dois detectores
          "operação contínua, o N+Z acha mais eventos (5 de 9 contra 2 de 9), tem um único alarme falso e o "
          "erro de magnitude é parecido com o do artigo. O pick, depois da correção, tem erro médio de 0,07 s.")
 
-# ===================== 10. Matriz de confusao =====================
-s = slide("Confusion matrices: test set vs real days", "Results")
-m = M["det_NZ"]["matriz"]                        # matriz 2x2 do teste (N+Z)
-texto(s, "Test set, N+Z detector (article format)", 0.6, 1.9, 6.0, 0.5, tam=20, cor=AZUL, negrito=True)
-tabela(s, [["", "True noise", "True earthquake"],
-           ["Detected noise", "{:,}".format(m[0][0]), "{:,}".format(m[1][0])],
-           ["Detected earthquake", "{:,}".format(m[0][1]), "{:,}".format(m[1][1])],
-           ["Accuracy", "%.2f %%" % M["det_NZ"]["acc_ruido"], "%.2f %%" % M["det_NZ"]["acc_terremoto"]]],
-       0.6, 2.5, [2.6, 1.7, 2.0], alt_linha=0.65, tam=18, destaque={(1, 1), (2, 2)})
-texto(s, "13 full validation days, N+Z (events)", 7.1, 1.9, 5.7, 0.5, tam=20, cor=AZUL, negrito=True)
-tabela(s, [["", "IG-EPN event", "No event"],
-           ["Detected", "5", "1 (glitch)"],
-           ["Not detected", "4 (> 100 km)", "~1.1 M win."],
-           ["Recall", "56 %", ""]],
-       7.1, 2.5, [1.95, 1.9, 1.8], alt_linha=0.65, tam=18, destaque={(1, 1)})
-lista(s, ["The test is optimistic: noise windows overlap and come from the training days",
-          "On real days: all 3 catalog events within 100 km detected; the 4 missed are beyond 100 km",
-          "4 extra detections are real M < 3.5 earthquakes absent from the catalog"],
-      0.6, 5.35, 12.1, 1.8, tam=18, espaco=6)
-notas(s, "Esquerda: a matriz no formato da Tabela 2 do artigo, quase perfeita. Direita: o que acontece em dias "
-         "reais. Acha 5 dos 9 eventos do catálogo, todos os que estão a menos de 100 km, e só um alarme falso.")
+# ===================== 10. Matriz de confusao (uma so, imagem do python) =====================
+# figura feita por scripts/matriz_confusao_jul_dez.py
+if os.path.exists("results/fig_matriz_jul_dez_3C.png"):
+    s = slide("Confusion matrix: E3WS detections, Jul–Dec 2014 (3C)", "Results")
+    fig = s.shapes.add_picture("results/fig_matriz_jul_dez_3C.png", Inches(0), Inches(1.6), height=Inches(5.1))
+    fig.left = int((pres.slide_width - fig.width) / 2)   # centraliza
+    notas(s, "Uma única matriz, no formato da Tabela 2 do artigo, para o período com os 3 canais bons. Coluna da "
+             "esquerda: os 26 eventos do catálogo IG-EPN a até 200 km (quantos o E3WS detectou e quantos perdeu). "
+             "Coluna da direita: as janelas de 10 s dos 6 dias rodados em contínuo (quantas viraram falso alarme). "
+             "Embaixo: detecções que são terremotos reais mas não estão no catálogo.")
 
-# ===================== 11-12. Versao da Figura 4.8 da tese (se a figura existir) =====================
-# figuras feitas por scripts/figura_tipo_48.py (rode antes); proporcao ~1,83 : 1
-if os.path.exists("results/fig48_ispt_2014.png"):   # ano inteiro
-    s = slide("ISPT version of thesis Fig. 4.8 (SALI)", "First catalog results")
-    fig = s.shapes.add_picture("results/fig48_ispt_2014.png", Inches(0), Inches(1.6), height=Inches(5.05))
-    fig.left = int((pres.slide_width - fig.width) / 2)   # centraliza (sem quadro ao lado: a legenda basta)
-    texto(s, "Same axes as the thesis: time vs E3WS magnitude, colored by E3WS distance. "
-             "Running the whole year will fill the plot.", 0.6, 6.7, 12.1, 0.6, tam=16, cor=CINZA)
-    notas(s, "Esta é a versão para a ISPT do gráfico mais importante da tese do Pablo (Figura 4.8, SALI 2013-2021): "
-             "tempo no eixo x, magnitude do E3WS no y, cor = distância estimada pelo E3WS. Ainda falta a taxa de "
-             "momento do GNSS (está marcada na legenda como pendente; é o que pedimos ao Nocquet) e só 20 dos 365 dias foram processados "
-             "(faixas azuis). Os círculos cinza são o catálogo IG-EPN para comparação. Com o ano todo rodado, o "
-             "gráfico fica cheio como o da SALI.")
-if os.path.exists("results/fig48_ispt_junho.png"):  # zoom de 13-14 de junho
-    s = slide("Zoom: the 13–14 June 2014 sequence", "First catalog results")
-    fig = s.shapes.add_picture("results/fig48_ispt_junho.png", Inches(0), Inches(1.6), height=Inches(5.05))
-    fig.left = int((pres.slide_width - fig.width) / 2)   # centraliza (sem quadro ao lado; detalhes nas notas)
-    texto(s, "All detections are within ~25 km of ISPT (dark colors): the station sees the local sequence well.",
-          0.6, 6.7, 12.1, 0.6, tam=16, cor=CINZA)
-    notas(s, "Zoom na sequência de 13 de junho. O E3WS acha o M4,6 e o M3,8 do catálogo com magnitude parecida, "
-             "mais duas réplicas e um evento em 14 de junho que o catálogo não tem. O x laranja é o glitch do canal E. "
-             "Todas as detecções estão perto da estação (cores escuras): é exatamente o tipo de enxame local que "
-             "queremos comparar com os slow slips. O círculo cinza das 22:38 de 14/06 (a mais de 120 km) foi perdido.")
+# ===================== 11. Versao da Figura 4.8 da tese: jul-dez, 3 canais bons, detector 3C =====================
+# figura feita por scripts/figura_48_jul_dez.py (rode antes fonte_eventos_catalogo.py e e3ws_dia.py)
+if os.path.exists("results/fig48_ispt_jul_dez_3C.png"):
+    ev = pd.read_csv("results/fonte_eventos_jul_dez_3C.csv")   # 26 eventos do catalogo e o que o E3WS achou
+    perto = ev[ev.dist_km <= 100]                # eventos a ate 100 km
+    s = slide("ISPT version of thesis Fig. 4.8: Jul–Dec 2014, 3 channels", "First catalog results")
+    fig = s.shapes.add_picture("results/fig48_ispt_jul_dez_3C.png", Inches(0), Inches(1.6), height=Inches(4.95))
+    fig.left = int((pres.slide_width - fig.width) / 2)   # centraliza
+    texto(s, "3C detector, threshold 0.8. Catalog events: %d of %d detected (%d of %d within 100 km). "
+             "One M4.3 (28 Dec) shows no signal at ISPT; one M3.5 at 42 km peaks at P = 0.99 but does not trigger."
+          % (ev.detectado.sum(), len(ev), perto.detectado.sum(), len(perto)), 0.6, 6.6, 12.1, 0.8, tam=16, cor=CINZA)
+    notas(s, "Gráfico no modelo da Figura 4.8 da tese, só para o período com os 3 canais bons (9 de julho a 31 de "
+             "dezembro), com o detector de 3 componentes. Em volta dos 26 eventos do catálogo, o E3WS detecta %d. "
+             "O detector original do repositório, sem treino na ISPT, pega todos, mas chama de onda P 45%% do ruído "
+             "da ISPT: por isso foi preciso treinar com ruído da estação. Os pontos coloridos dos dias de rodada "
+             "contínua incluem eventos que o catálogo não tem. A taxa de momento do GNSS está pendente." % ev.detectado.sum())
+
+# ===================== 11b. Sismogramas de um dia, no modelo da Figura 4.10 da tese =====================
+# figura feita por scripts/figura_410_ispt.py <dia> (DIA_410 = dia escolhido)
+DIA_410, ZOOM_410 = 311, "_13.3833h-13.4833h"     # dia e zoom mostrados (13:23-13:29, M4.0 a 24 km)
+if os.path.exists("results/fig410_ispt_dia%03d%s.png" % (DIA_410, ZOOM_410)):
+    s = slide("ISPT waveforms, as in thesis Fig. 4.10: M4.0, 7 Nov 2014", "First catalog results")
+    fig = s.shapes.add_picture("results/fig410_ispt_dia%03d%s.png" % (DIA_410, ZOOM_410), Inches(0), Inches(1.55), height=Inches(5.15))
+    fig.left = int((pres.slide_width - fig.width) / 2)   # centraliza
+    texto(s, "6-minute zoom. Columns: raw, 1–7 Hz, 10–45 Hz. Orange: E3WS detection (P pick); "
+             "dotted: IG-EPN origin time (event at 24 km).",
+          0.6, 6.75, 12.1, 0.7, tam=16, cor=CINZA)
+    notas(s, "Mesmo formato da Figura 4.10 da tese (que mostra ISPT e SALN em 6 de fevereiro de 2013), aqui só "
+             "com a ISPT: um dia inteiro, três componentes, sem filtro, 1-7 Hz e 10-45 Hz. As linhas laranja são "
+             "as detecções do E3WS e as pontilhadas são os eventos do catálogo. Serve para conferir a olho que as "
+             "detecções são terremotos reais.")
 
 # ===================== Limitacoes =====================
 s = slide("Limitations of the experiment", "Limitations")
@@ -333,7 +343,8 @@ lista(s, ["**Sensitivity:** the detector responds to M ~3 and above; micro-earth
           "The model may have learned \"looks like ISPT background ⇒ noise\"",
           "**Optimistic test:** overlapping noise windows from the training days inflate the 90/10 scores",
           "**Reference catalog:** only M ≥ 3.5, so recall below M 3.5 cannot be measured",
-          "**Small validation:** 9 catalog events in 13 days; HHE frozen for half of 2014 (no back-azimuth)",
+          "**Recall (Jul–Dec, 3C):** 14 of 26 catalog events; the original detector catches all 26 but calls "
+          "45 % of ISPT noise P, so ISPT-specific training is required",
           "**Computing:** ~1 h per day of data; the full year needs 1.5–2.5 days on this PC"],
      0.6, 1.95, 12.1, 5.2, tam=18, espaco=10)
 notas(s, "Seja direto sobre as limitações. A principal: o detector ainda não vê os microssismos, que são "

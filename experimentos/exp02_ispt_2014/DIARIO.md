@@ -384,3 +384,31 @@ estimativas de fonte do 1º semestre devem ser tratadas com cautela (ou usar só
   junho). Entrou um slide com o **catálogo de referência da validação** (os 9 eventos do IG-EPN e o que cada
   detector achou). Nos gráficos da Fig. 4.8, a faixa da taxa de momento saiu: agora ela aparece só na
   legenda, como pendente, e a legenda fica embaixo do gráfico. Total: 14 slides.
+
+## 18. Jul–dez de 2014 com os 3 canais bons, detector 3C (04/12/2026, antes da reunião)
+
+- **Pedido:** pegar os eventos do catálogo num período com os 3 canais bons e fazer um gráfico só,
+  no modelo da Fig. 4.8. Não havia tempo para rodar os 176 dias (~1 h/dia/processo).
+- **Detector original do repositório** (`models/DET/DET_SLRZ...`, tipo `ART` no `e3ws_dia.py`):
+  - passa de P 0,99 nos 26 eventos de jul–dez (`results/prob_eventos_jul_dez_ART.txt`);
+  - mas, num dia calmo (195), chama de P **45 % das janelas de ruído** (`scripts/ruido_detector_original.py`).
+  - **Conclusão:** ele "acha tudo" porque dispara em tudo. O treino com ruído da ISPT é necessário.
+- **Teste em volta dos 26 eventos** (`scripts/fonte_eventos_catalogo.py` → `results/fonte_eventos_jul_dez_3C.csv`):
+  - **3C:** 14 de 26 com a regra do gatilho (média de 3 ≥ 0,8); 20 de 26 contando o pico de P ≥ 0,8;
+  - **N+Z:** fica abaixo do 3C quando o HHE está bom.
+  - **Perdidos que chamam atenção:**
+    - M4,9 de 29/11 (124 km): sinal claro, P fraca, P = 0,002;
+    - M4,3 de 28/12 (58 km): **sem sinal na ISPT**, provável erro de hora ou local no catálogo;
+    - M3,5 de 23/11 (42 km): o pico de P chega a 0,99, mas não dispara o gatilho.
+- **Rodada contínua** em 6 dias (271, 272, 286, 311, 327, 362), `results/jul_dez_3C`: ~45 min por dia.
+  - **6 detecções:** 4 eventos do catálogo e **2 terremotos reais fora do catálogo** (23/11 01:50 e
+    20:17; S−P de ~12 s e ~7 s).
+  - **0 falsos alarmes** em 515.335 janelas.
+- **Figuras:**
+  - `scripts/figura_48_jul_dez.py` → `results/fig48_ispt_jul_dez_3C.png` (Fig. 4.8);
+  - `scripts/matriz_confusao_jul_dez.py 2` → `results/fig_matriz_jul_dez_3C.png` (matriz única);
+  - `scripts/figura_410_ispt.py 311 <cat> results/jul_dez_3C 13.3833 13.4833` → zoom de 6 min no M4,0
+    de 07/11, no padrão da Fig. 4.10 (3 canais × sem filtro / 1–7 Hz / 10–45 Hz).
+- **Apresentação:** 15 slides. Entraram o slide de contexto (catálogo 2012–2023), a matriz única, a Fig. 4.8
+  de jul–dez e a Fig. 4.10.
+- **Catálogo:** a pasta `sismos_2012-202309_txt` que o usuário extraiu é idêntica à `pb_csv`.

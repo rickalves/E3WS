@@ -1,0 +1,7 @@
+Dias a processar (6): [271, 272, 286, 311, 327, 362] | limiar 0.80 | detector 3C
+  dia 271: 86379 janelas boas, 1 deteccoes, 45.8 min
+  dia 272: 86379 janelas boas, 1 deteccoes, 45.7 min
+  dia 286: 86378 janelas boas, 1 deteccoes, 45.8 min
+  dia 311: 86239 janelas boas, 1 deteccoes, 45.4 min
+  dia 327: 85591 janelas boas, 2 deteccoes, 45.5 min
+  dia 362: 84369 janelas boas, 0 deteccoes, 44.3 min

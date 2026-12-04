@@ -50,6 +50,7 @@ MODELOS = os.path.join(REPO, "models")           # modelos do E3WS (picker e fon
 DETS = {                                         # nossos detectores, por tipo
     "3C": os.path.join(EXP, "treino_DET", "saved_models", "DET_ISPT_Whole_XGB_10tp3.0to3.0each0.5f7_unbalanced_official_v16.joblib"),
     "NZ": os.path.join(EXP, "treino_DET", "saved_models", "DET_ISPT_NZ_Whole_XGB_10tp3.0to3.0each0.5f7_unbalanced_official_v16.joblib"),
+    "ART": os.path.join(REPO, "models", "DET", "DET_SLRZ_Whole_XGB_10tp0.5to4.0each0.5f7_unbalanced_official_v16.joblib"),   # detector original do repositorio (sem treino na ISPT)
 }
 NOMES = pd.read_csv(os.path.join(EXP, "treino_DET", "pb_index_SASPe_official_v16.csv")).feature.tolist()[:140]   # nomes das 140 features
 COLUNAS_NZ = [i for i, n in enumerate(NOMES) if n.startswith(("N_", "Z_"))]   # posicoes das 90 features de N e Z
