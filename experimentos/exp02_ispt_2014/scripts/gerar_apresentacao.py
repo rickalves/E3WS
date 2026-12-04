@@ -129,8 +129,9 @@ texto(s, "Single-station seismicity at Isla de la Plata (ISPT), 2014", 0.8, 1.6,
       cor=TINTA, negrito=True)
 texto(s, "Training and validating an E3WS detector for a station above the La Plata slow-slip zone",
       0.8, 3.25, 11.5, 0.9, tam=22, cor=CINZA)
-texto(s, ["**Henrique Raulino** · M.Sc. student, PPGEEC-UFC",
-          "Advisor: Alexandre · Co-advisor: Pablo Lara"], 0.8, 4.7, 11.5, 1.0, tam=20, cor=TINTA)
+texto(s, ["**Henrique Raulino** · M.Sc. student, PPGEEC",
+          "Federal University of Ceará (UFC) · Fortaleza, Brazil",
+          "Advisor: Carlos Alexandre · Co-advisor: Pablo Lara"], 0.8, 4.5, 11.5, 1.4, tam=20, cor=TINTA)
 texto(s, "Progress report · 4 December 2026", 0.8, 6.2, 11.5, 0.5, tam=18, cor=CINZA)
 notas(s, "Apresente-se e diga em uma frase: estou aplicando o E3WS numa única estação (ISPT) em 2014 para "
          "montar um catálogo e depois comparar com os slow slips. Hoje mostro o que foi feito até agora.")

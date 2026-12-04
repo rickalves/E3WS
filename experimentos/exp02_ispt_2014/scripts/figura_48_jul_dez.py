@@ -7,7 +7,7 @@ Junta duas fontes de deteccoes do E3WS (detector 3C, limiar 0,8, mesma regra do 
     fora do catalogo.
 Deteccoes a menos de 2 min uma da outra contam uma vez so (fica a da rodada continua).
 Eixos como na tese: tempo x magnitude do E3WS (46 s de onda P), cor = distancia do E3WS.
-Circulos cinza: catalogo IG-EPN. Legenda embaixo; a taxa de momento do GNSS aparece so na legenda.
+Circulos cinza: catalogo IG-EPN. Anel laranja: deteccao sem evento do catalogo. Legenda embaixo; a taxa de momento do GNSS aparece so na legenda.
 
 Uso (a partir de experimentos/exp02_ispt_2014):
   python scripts/figura_48_jul_dez.py
@@ -42,6 +42,13 @@ ax.scatter(ev.t, ev.mag, s=130, facecolor="none", edgecolor="#8a8f98", lw=1.4,
            label="IG-EPN catalog (≤ %d km)" % R, zorder=2)   # catalogo
 sc = ax.scatter(det.t, det.mag_46s, c=det.dis_46s.clip(0, R), cmap="viridis", vmin=0, vmax=R, s=150,
                 edgecolor="black", lw=0.6, label="E3WS detection (3C)", zorder=3)   # deteccoes
+novos = det[[not any(abs((t - ev.t).dt.total_seconds()) < 180) for t in det.t]]   # deteccoes sem evento do catalogo (+-3 min)
+ax.scatter(novos.t, novos.mag_46s, s=520, marker="o", facecolor="none", edgecolor="#e4572e", lw=3,
+           label="Not in catalog (checked on waveform)", zorder=4)   # anel laranja em volta
+for _, e in novos.iterrows():                    # rotulo com a data e a hora
+    ax.annotate(e.t.strftime("%d %b %H:%M"), (e.t, e.mag_46s), xytext=(-150, -45), textcoords="offset points",
+                fontsize=15, color="#e4572e", arrowprops=dict(arrowstyle="-", color="#e4572e"))
+print("%d deteccoes fora do catalogo:" % len(novos), novos.t.dt.strftime("%Y-%m-%d %H:%M").tolist())
 cb = fig.colorbar(sc, ax=ax, pad=0.01, fraction=0.03)   # barra de cor
 cb.set_label("E3WS distance (km)")
 ax.set_ylabel("Magnitude")
@@ -53,6 +60,6 @@ ax.set_title("ISPT: %d of %d catalog events detected by E3WS (3C)" % (n_det, n_c
 ax.spines[["top", "right"]].set_visible(False)
 h, l = ax.get_legend_handles_labels()            # legenda + a taxa de momento pendente
 h.append(Line2D([], [], color="#c0392b", lw=2.5, ls="--")); l.append("GNSS moment rate: pending")
-ax.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=3, fontsize=16, frameon=False)
+ax.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=16, frameon=False)
 plt.savefig("results/fig48_ispt_jul_dez_3C.png", dpi=150, bbox_inches="tight")
 print("salvo results/fig48_ispt_jul_dez_3C.png")
