@@ -380,3 +380,7 @@ estimativas de fonte do 1º semestre devem ser tratadas com cautela (ou usar só
   - O glitch de 13/06 15:03 aparece como "x" (falso alarme).
 - **Apresentação:** dois slides novos antes das limitações (ano inteiro e zoom em 13–14/06). Total: 15 slides.
   `gerar_apresentacao.py` agora aceita um nome de saída opcional (útil quando o .pptx está aberto no PowerPoint).
+- **Revisão da apresentação (pedido do usuário):** saíram os dois gráficos de barras (eventos da validação e
+  junho). Entrou um slide com o **catálogo de referência da validação** (os 9 eventos do IG-EPN e o que cada
+  detector achou). Nos gráficos da Fig. 4.8, a faixa da taxa de momento saiu: agora ela aparece só na
+  legenda, como pendente, e a legenda fica embaixo do gráfico. Total: 14 slides.

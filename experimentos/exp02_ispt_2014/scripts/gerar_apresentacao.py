@@ -3,32 +3,26 @@
 
 Estrutura pedida: pergunta e objetivo; estacao e dados; o que o Pablo pediu; experimentos rodados
 (tempo e quantidade de dados); configuracao do PC; metodo; tabela comparativa com as metricas do
-artigo (Lara et al., 2023); matriz de confusao; grafico dos eventos detectados; limitacoes e apoio.
+artigo (Lara et al., 2023); catalogo de referencia da validacao; matriz de confusao; versao da
+Figura 4.8 da tese (ano de 2014 e zoom em 13-14/06); limitacoes e apoio.
 Layout limpo, fundo branco, Arial, nenhum texto abaixo de 16 pt. Notas do apresentador em portugues.
 
 Uso (a partir de experimentos/exp02_ispt_2014):
   python scripts/gerar_apresentacao.py
 Saida: APRESENTACAO_ISPT2014_EN.pptx
-Antes, rode: metricas_artigo.py e taxas_deteccao.py. O slide de junho usa results/junho2014_NZ.
+Antes, rode: metricas_artigo.py, avaliar_validacao e figura_tipo_48.py.
 """
 import os                                        # conferir se arquivos existem
-import glob                                      # listar arquivos
 import json                                      # ler as metricas
 import pandas as pd                              # tabelas
-from obspy import UTCDateTime                    # datas/horas
-from obspy.geodetics import gps2dist_azimuth     # distancia entre pontos
 from pptx import Presentation                    # cria o PowerPoint
 from pptx.util import Inches, Pt                 # medidas
 from pptx.dml.color import RGBColor              # cores
 from pptx.enum.shapes import MSO_SHAPE           # formas
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR  # alinhamento
-from pptx.chart.data import CategoryChartData    # dados de grafico
-from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION, XL_LABEL_POSITION   # opcoes de grafico
 
 import sys                                        # argumentos
 SAIDA = sys.argv[1] if len(sys.argv) > 1 else "APRESENTACAO_ISPT2014_EN.pptx"   # arquivo gerado (opcional: outro nome)
-CAT = "D:/Downloads/E3WS_Ecuador/E3WS_Ecuador/old/Catalogo/pb_csv/cat_origen_2012_sep2023.txt"   # IG-EPN
-STA_LAT, STA_LON = -1.262263, -81.0748           # posicao da ISPT
 FONTE = "Arial"                                  # fonte unica
 MIN = 16                                         # menor tamanho de letra permitido
 
@@ -38,7 +32,6 @@ LARANJA = RGBColor(0xD9, 0x5D, 0x27)             # problemas / alertas
 TINTA = RGBColor(0x1F, 0x29, 0x33)               # texto
 CINZA = RGBColor(0x5F, 0x67, 0x70)               # texto secundario
 CLARO = RGBColor(0xF1, 0xF5, 0xF8)               # fundo dos cartoes e linhas de tabela
-LINHA = RGBColor(0xD5, 0xDD, 0xE4)               # linhas finas
 BRANCO = RGBColor(0xFF, 0xFF, 0xFF)              # branco
 VERDE = RGBColor(0x2E, 0x7D, 0x4F)               # "feito"
 
@@ -245,7 +238,26 @@ tabela(s, [["Training set", "Source", "Windows"],
 notas(s, "O E3WS corta o sinal em janelas de 10 s, calcula 140 características e o XGBoost classifica em "
          "ruído, onda P ou onda S. Treinei com os terremotos oficiais do E3WS e com ruído da própria ISPT.")
 
-# ===================== 8. Tabela comparativa (metricas do artigo) =====================
+# ===================== 8. Catalogo de referencia da validacao =====================
+ev = pd.read_csv("results/avaliacao_validacao/eventos_catalogo.csv")   # 9 eventos IG-EPN (avaliar_validacao)
+linhas = [["Origin time (UTC)", "M", "Dist. (km)", "Depth (km)", "HHE", "3C", "N+Z: M / km"]]
+dest = set()                                     # celulas em destaque (detectados)
+for i, e in ev.iterrows():                       # uma linha por evento
+    nz = "%.1f / %.0f" % (e.NZ_mag46, e.NZ_dis46) if e.NZ_prob >= 0.8 else "missed"   # N+Z achou?
+    linhas.append([e.hora[:16], "%.1f" % e.mag, "%.0f" % e.dist_km, "%.0f" % e.prof_km,
+                   "frozen" if e.hhe_congelado else "ok", "yes" if e["3C_prob"] >= 0.8 else "no", nz])
+    if e.NZ_prob >= 0.8:
+        dest.add((i + 1, 6))
+s = slide("Reference catalog used for validation", "Validation data")
+tabela(s, linhas, 0.6, 1.85, [2.8, 0.9, 1.5, 1.6, 1.4, 1.2, 2.7], alt_linha=0.44, tam=16, destaque=dest)
+texto(s, "IG-EPN catalog (copy from P. Lara, M ≥ 3.5): the %d events within 200 km of ISPT on the 13 validation "
+         "days (7 days with events + 6 quiet days). Detection = mean P probability ≥ 0.8. "
+         "N+Z column: magnitude and distance estimated by E3WS." % len(ev), 0.6, 6.35, 12.1, 0.9, tam=16, cor=CINZA)
+notas(s, "Este é o catálogo de referência da validação: os 9 eventos do IG-EPN a até 200 km da ISPT nos 13 dias "
+         "que não entraram no treino. O detector com o canal E (3C) acha 2; o sem o canal E (N+Z) acha 5, "
+         "incluindo os 3 a menos de 100 km. Os perdidos estão todos a mais de 100 km.")
+
+# ===================== 9. Tabela comparativa (metricas do artigo) =====================
 d3, dn = M["cont_3C"], M["cont_NZ"]              # operacao continua
 pk0, pk1 = M["pick_dif_original_s"], M["pick_dif_copia_N_s"]   # pick antes/depois
 mg, ds = M["fonte_MAG"], M["fonte_DIS"]          # fonte (NZ)
@@ -267,7 +279,7 @@ notas(s, "Tabela no mesmo formato do artigo do E3WS. No teste os dois detectores
          "operação contínua, o N+Z acha mais eventos (5 de 9 contra 2 de 9), tem um único alarme falso e o "
          "erro de magnitude é parecido com o do artigo. O pick, depois da correção, tem erro médio de 0,07 s.")
 
-# ===================== 9. Matriz de confusao =====================
+# ===================== 10. Matriz de confusao =====================
 s = slide("Confusion matrices: test set vs real days", "Results")
 m = M["det_NZ"]["matriz"]                        # matriz 2x2 do teste (N+Z)
 texto(s, "Test set, N+Z detector (article format)", 0.6, 1.9, 6.0, 0.5, tam=20, cor=AZUL, negrito=True)
@@ -289,97 +301,22 @@ lista(s, ["The test is optimistic: noise windows overlap and come from the train
 notas(s, "Esquerda: a matriz no formato da Tabela 2 do artigo, quase perfeita. Direita: o que acontece em dias "
          "reais. Acha 5 dos 9 eventos do catálogo, todos os que estão a menos de 100 km, e só um alarme falso.")
 
-# ===================== 10. Grafico dos eventos detectados =====================
-s = slide("Detected events on the 13 validation days", "Results")
-dias = pd.read_csv("results/dias_validacao.csv").dia.tolist()   # dias de validacao
-cat = pd.read_csv("results/avaliacao_validacao/eventos_catalogo.csv")   # 9 eventos IG-EPN
-cat["dia"] = [UTCDateTime(h).julday for h in cat.hora]
-contagem = {}                                    # deteccoes por dia, por detector
-for tipo in ("3C", "NZ"):
-    contagem[tipo] = [len(pd.read_csv("results/validacao_%s/det_2014%03d.csv" % (tipo, d))) for d in dias]
-rotulos = [UTCDateTime(year=2014, julday=d).strftime("%d %b") for d in dias]   # "02 Jan"
-ordem = sorted(range(len(dias)), key=lambda i: dias[i])   # em ordem de data
-dados = CategoryChartData(); dados.categories = [rotulos[i] for i in ordem]
-dados.add_series("IG-EPN events (M ≥ 3.5, < 200 km)", [int((cat.dia == dias[i]).sum()) for i in ordem])
-dados.add_series("Detections, with HHE (3C)", [contagem["3C"][i] for i in ordem])
-dados.add_series("Detections, without HHE (N+Z)", [contagem["NZ"][i] for i in ordem])
-g = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.6), Inches(1.85), Inches(12.1), Inches(4.6), dados).chart
-g.has_legend = True; g.legend.position = XL_LEGEND_POSITION.TOP; g.legend.include_in_layout = False
-g.legend.font.size = Pt(16); g.legend.font.name = FONTE; g.legend.font.color.rgb = TINTA
-for serie, cor in zip(g.series, (LARANJA, RGBColor(0x9A, 0xA5, 0xB1), AZUL)):
-    serie.format.fill.solid(); serie.format.fill.fore_color.rgb = cor
-g.plots[0].gap_width = 70; g.plots[0].overlap = -5
-g.plots[0].has_data_labels = True                # numero em cima de cada barra
-dl = g.plots[0].data_labels; dl.font.size = Pt(16); dl.font.name = FONTE; dl.font.color.rgb = TINTA
-dl.position = XL_LABEL_POSITION.OUTSIDE_END; dl.show_value = True
-for eixo in (g.category_axis, g.value_axis):     # eixos discretos, letras de 16 pt
-    eixo.tick_labels.font.size = Pt(16); eixo.tick_labels.font.name = FONTE; eixo.tick_labels.font.color.rgb = CINZA
-g.value_axis.major_gridlines.format.line.color.rgb = LINHA; g.value_axis.format.line.fill.background()
-g.value_axis.major_unit = 1; g.value_axis.has_major_gridlines = True
-g.value_axis.tick_labels.number_format = "0"; g.value_axis.tick_labels.number_format_is_linked = False   # inteiros
-g.category_axis.format.line.color.rgb = LINHA
-texto(s, "13 Jun: M4.6 at 14 km and aftershocks. HHE frozen until 8 Jul: the only 3C detection that day is the HHE glitch.",
-      0.6, 6.6, 12.1, 0.7, tam=16, cor=CINZA)
-notas(s, "Cada grupo de barras é um dia de validação. Laranja: eventos do catálogo; cinza: detector com o canal "
-         "E; azul: sem o canal E. No primeiro semestre o detector com o canal E não vê nada; em 13 de junho, "
-         "o N+Z pega o M4,6 e as réplicas.")
-
-# ===================== 11. Junho de 2014 (se houver dados) =====================
-arqs = sorted(glob.glob("results/junho2014_NZ/det_2014*.csv"))   # dias de junho ja processados
-if any(f.endswith("det_2014164.csv") for f in arqs):   # so mostra se o dia 13/06 (sequencia do M4,6) ja rodou
-    det = pd.concat([pd.read_csv(f).assign(dia=int(f[-7:-4])) for f in arqs], ignore_index=True)
-    feitos = sorted(int(f[-7:-4]) for f in arqs)  # dias (juliano) processados
-    c = pd.read_csv(CAT, comment="#", index_col=False, skipinitialspace=True)   # catalogo IG-EPN
-    c["t"] = pd.to_datetime(c.time_value)
-    c = c[(c.t >= "2014-06-01") & (c.t < "2014-07-01")].copy()
-    c["dist"] = [gps2dist_azimuth(STA_LAT, STA_LON, a, b)[0] / 1000 for a, b in zip(c.latitude_value, c.longitude_value)]
-    c = c[c.dist <= 200]; c["dia"] = c.t.dt.dayofyear
-    s = slide("June 2014: the 13 June sequence and one event missing from the catalog", "First catalog results")
-    d2 = CategoryChartData(); d2.categories = [UTCDateTime(year=2014, julday=d).strftime("%d %b") for d in feitos]
-    d2.add_series("IG-EPN events (M ≥ 3.5, < 200 km)", [int((c.dia == d).sum()) for d in feitos])
-    d2.add_series("E3WS-ISPT detections (N+Z)", [int((det.dia == d).sum()) for d in feitos])
-    g = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.6), Inches(1.85), Inches(8.6), Inches(4.7), d2).chart
-    g.has_legend = True; g.legend.position = XL_LEGEND_POSITION.TOP; g.legend.include_in_layout = False
-    g.legend.font.size = Pt(16); g.legend.font.name = FONTE
-    for serie, cor in zip(g.series, (LARANJA, AZUL)):
-        serie.format.fill.solid(); serie.format.fill.fore_color.rgb = cor
-    g.plots[0].has_data_labels = True; dl = g.plots[0].data_labels
-    dl.font.size = Pt(16); dl.font.name = FONTE; dl.position = XL_LABEL_POSITION.OUTSIDE_END
-    for eixo in (g.category_axis, g.value_axis):
-        eixo.tick_labels.font.size = Pt(16); eixo.tick_labels.font.name = FONTE; eixo.tick_labels.font.color.rgb = CINZA
-    g.value_axis.major_gridlines.format.line.color.rgb = LINHA; g.value_axis.format.line.fill.background()
-    g.value_axis.major_unit = 1; g.value_axis.tick_labels.number_format = "0"   # so numeros inteiros
-    g.value_axis.tick_labels.number_format_is_linked = False
-    n_cat = int(c.dia.isin(feitos).sum())         # eventos do catalogo nos dias processados
-    cartao(s, 9.6, 1.85, 3.15, 2.1, nome="det total")
-    texto(s, str(len(det)), 9.9, 2.0, 2.6, 0.9, tam=44, cor=AZUL, negrito=True)
-    texto(s, "detections in %d days (1 is the HHE glitch)" % len(feitos), 9.9, 2.95, 2.7, 0.9, tam=16, cor=CINZA)
-    cartao(s, 9.6, 4.2, 3.15, 2.1, nome="cat total")
-    texto(s, str(n_cat), 9.9, 4.35, 2.6, 0.9, tam=44, cor=LARANJA, negrito=True)
-    texto(s, "IG-EPN events on the same days", 9.9, 5.3, 2.7, 0.9, tam=16, cor=CINZA)
-    texto(s, "14 Jun: the detection (04:59, clear P and S, ~20 km) is not in the catalog; the catalog event that day "
-             "(22:38) and on 11 Jun are > 120 km away and were missed.", 0.6, 6.65, 12.1, 0.7, tam=16, cor=CINZA)
-    notas(s, "Dias de junho processados com o detector final (N+Z e pick corrigido). Em 13 de junho ele pega o "
-             "M4,6 e três réplicas (e o glitch das 15:03). Em 14 de junho achou um terremoto real, a uns 20 km, "
-             "que não está no catálogo: conferi no sismograma (P e S nítidas). Os eventos do catálogo que ele "
-             "perdeu estão a mais de 120 km.")
-
-# ===================== 12-13. Versao da Figura 4.8 da tese (se a figura existir) =====================
+# ===================== 11-12. Versao da Figura 4.8 da tese (se a figura existir) =====================
 # figuras feitas por scripts/figura_tipo_48.py (rode antes); proporcao ~1,83 : 1
 if os.path.exists("results/fig48_ispt_2014.png"):   # ano inteiro
-    s = slide("ISPT version of thesis Fig. 4.8, without moment rate", "First catalog results")
+    s = slide("ISPT version of thesis Fig. 4.8 (SALI)", "First catalog results")
     s.shapes.add_picture("results/fig48_ispt_2014.png", Inches(0.45), Inches(1.6), height=Inches(5.05))
     cartao(s, 9.6, 1.85, 3.15, 4.75, nome="how to read")
     texto(s, "How to read", 9.85, 2.0, 2.7, 0.5, tam=20, cor=AZUL, negrito=True)
     texto(s, ["Filled dot: E3WS detection; color = distance estimated by E3WS",
               "Grey ring: IG-EPN catalog event (≤ 200 km)",
               "Blue band: day already processed (20 of 365)",
-              "Red strip: place for the GNSS moment rate"], 9.85, 2.6, 2.75, 3.9, tam=16, cor=TINTA)
+              "GNSS moment rate: pending (J.-M. Nocquet)"], 9.85, 2.6, 2.75, 3.9, tam=16, cor=TINTA)
     texto(s, "Same axes as the thesis: time vs E3WS magnitude, colored by E3WS distance. "
              "Running the whole year will fill the plot.", 0.6, 6.7, 12.1, 0.6, tam=16, cor=CINZA)
     notas(s, "Esta é a versão para a ISPT do gráfico mais importante da tese do Pablo (Figura 4.8, SALI 2013-2021): "
              "tempo no eixo x, magnitude do E3WS no y, cor = distância estimada pelo E3WS. Ainda falta a taxa de "
-             "momento do GNSS (faixa vermelha, é o que pedimos ao Nocquet) e só 20 dos 365 dias foram processados "
+             "momento do GNSS (está marcada na legenda como pendente; é o que pedimos ao Nocquet) e só 20 dos 365 dias foram processados "
              "(faixas azuis). Os círculos cinza são o catálogo IG-EPN para comparação. Com o ano todo rodado, o "
              "gráfico fica cheio como o da SALI.")
 if os.path.exists("results/fig48_ispt_junho.png"):  # zoom de 13-14 de junho
