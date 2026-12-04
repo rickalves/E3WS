@@ -150,7 +150,7 @@ lista(s, ["Did the number of earthquakes near Isla de la Plata **increase during
 cartao(s, 6.85, 2.0, 5.9, 4.6, nome="objective")
 texto(s, "Objective", 7.2, 2.25, 5.2, 0.5, tam=22, cor=AZUL, negrito=True)
 lista(s, ["Build a **single-station catalog** for ISPT, 2014, with E3WS",
-          "Replicate the SALI analysis of P. Lara's thesis (section 4.3)",
+          "Replicate the SALI analysis of P. Lara's thesis (section 4.3, with Q. Bletery and J.-M. Nocquet)",
           "Compare the seismicity rate with the GNSS moment rate"],
       7.2, 2.9, 5.3, 3.5, tam=20)
 notas(s, "A pergunta da pesquisa: a sismicidade aumentou em 2014 e os enxames coincidem com slow slip? "
@@ -378,11 +378,12 @@ notas(s, "Seja direto sobre as limitações. A principal: o detector ainda não 
 # ===================== 13. Apoio e proximos passos =====================
 s = slide("Support needed and next steps", "Next steps")
 cartao(s, 0.6, 1.95, 6.0, 4.9, cor=RGBColor(0xFB, 0xEE, 0xE8), nome="support")
-texto(s, "Support needed from Quentin", 0.9, 2.15, 5.5, 0.5, tam=22, cor=LARANJA, negrito=True)
-lista(s, ["**GNSS moment-rate time series** for La Plata (2014 and other years)",
-          "Advice on **training with small, local earthquakes** (ISPT events, data augmentation)",
-          "Guidance on **SSE timing** to compare with the seismicity rate"],
-      0.9, 2.8, 5.4, 3.9, tam=18)
+texto(s, "Support needed", 0.9, 2.15, 5.5, 0.5, tam=22, cor=LARANJA, negrito=True)
+lista(s, ["**Quentin Bletery:** advice on training E3WS with **small, local earthquakes** "
+          "(ISPT events, data augmentation) to reach micro-seismicity",
+          "**Jean-Mathieu Nocquet:** the **GNSS moment-rate time series** for La Plata "
+          "(2014 and other years) and the **SSE timing**"],
+      0.9, 2.8, 5.4, 3.9, tam=18, espaco=14)
 cartao(s, 6.9, 1.95, 5.85, 4.9, nome="next")
 texto(s, "Next steps", 7.2, 2.15, 5.3, 0.5, tam=22, cor=AZUL, negrito=True)
 lista(s, ["Retrain with ISPT earthquakes and a stricter noise mask",
@@ -391,8 +392,9 @@ lista(s, ["Retrain with ISPT earthquakes and a stricter noise mask",
           "Full IG-EPN catalog → completeness (Mc)",
           "Rate vs GNSS moment rate (cross-correlation)"],
       7.2, 2.8, 5.3, 3.9, tam=18)
-notas(s, "Feche pedindo o apoio do Quentin: a série de taxa de momento do GNSS e orientação sobre como treinar "
-         "com eventos pequenos e locais. Depois, os próximos passos.")
+notas(s, "Feche pedindo apoio, por pessoa: ao Quentin Bletery, orientação para treinar o E3WS com terremotos "
+         "pequenos e locais (é a limitação principal); ao Jean-Mathieu Nocquet, a série de taxa de momento do GNSS "
+         "e as datas dos slow slips (os dois colaboram na seção 4.3 da tese do Pablo). Depois, os próximos passos.")
 
 pres.save(SAIDA)                                 # grava
 print("Apresentacao salva em", SAIDA, "|", len(pres.slides), "slides")
