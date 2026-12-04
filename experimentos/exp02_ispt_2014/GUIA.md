@@ -371,6 +371,10 @@ python scripts\testar_pick_copia_N.py results\validacao_NZ > results\testar_pick
 | `scripts/taxas_deteccao.py` | D7e: falsos positivos e taxa de disparo |
 | `scripts/conferir_picks.py` | D7e: pick do E3WS × pick AIC |
 | `scripts/testar_pick_copia_N.py` | D7e: correção do pick com HHE congelado |
+| `scripts/metricas_artigo.py` | métricas no formato do artigo do E3WS (Tabelas 2 e 3, seção 4.4) |
+| `scripts/contexto_catalogo_igepn.py` | figura do catálogo IG-EPN 2012–2023 perto da ISPT |
+| `scripts/figura_picks_apresentacao.py` | figura em inglês do pick antes/depois da correção |
+| `scripts/gerar_apresentacao.py` | apresentação em inglês (`APRESENTACAO_ISPT2014_EN.pptx`; `pip install python-pptx`) |
 | `scripts/figuras_relatorio.py` | figuras para o Pablo: matrizes de confusão e tabela comparativa (`results/fig_*.png`) |
 | `scripts/gerar_relatorio_docx.py` | relatório Word do treino e da validação (`RELATORIO_treino_validacao_ISPT2014.docx`; precisa de `pip install python-docx`; rode antes o `figuras_relatorio.py`) |
 | `functions/` | funções do E3WS na versão do Pablo (StationXML) |

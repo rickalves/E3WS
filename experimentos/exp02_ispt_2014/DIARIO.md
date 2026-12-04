@@ -337,5 +337,27 @@ estimativas de fonte do 1º semestre devem ser tratadas com cautela (ou usar só
 - **Aplicado no `e3ws_dia.py`:** se o HHE está congelado nos 8 s do picker, usa uma cópia do N.
   - Vale para as próximas rodadas.
   - As pastas `validacao_*` foram geradas antes da correção, então os picks e a fonte do 1º semestre
-    nelas ainda têm o adiantamento. Antes de rodar o ano inteiro, discutir com o Pablo o
+    nelas ainda têm o adiantamento.
+
+## 2026-12-04
+
+### 16. Apresentação para a reunião com a equipe francesa e rodada de junho/2014
+- **Apresentação:** `APRESENTACAO_ISPT2014_EN.pptx`, em inglês, gerada por `scripts/gerar_apresentacao.py`.
+  - Estrutura: pergunta e objetivo, estação e dados, pedidos do Pablo, experimentos (tempo e dados),
+    configuração do PC, método, tabela comparativa, matriz de confusão, gráfico de eventos, limitações
+    e apoio necessário (Quentin).
+  - Arial, mínimo 16 pt, fundo branco. Notas do apresentador em português.
+- **Métricas no formato do artigo** (Lara et al., 2023), em `scripts/metricas_artigo.py` → `results/metricas_artigo.txt`:
+  - Tabela 2 (teste): acurácia de 100 % no ruído e de 99,97 % (N+Z) e 99,99 % (3C) nos terremotos.
+  - Seção 4.4 (operação contínua): prob. média de P no ruído de 0,00004 (N+Z), contra 0,00017 no artigo;
+    erro de magnitude de +0,09 ± 0,13 (n=5), contra −0,2 ± 0,2 no artigo.
+  - Pick contra o AIC: MAE de 0,56 s antes da correção e de **0,07 s depois** (artigo: 0,10 s).
+  - Fonte, 46 s: MAE de 0,14 em magnitude e de 14 km em distância (n=5).
+- **Rodada de junho/2014:** com 10 processos, o PC travou porque a RAM de 16 GB acabou. Terminaram só os
+  dias 155, 157 e 161, todos sem detecções.
+  - Os dias em volta de 13/06 (160, 162–166) foram refeitos com **6 processos em prioridade baixa**
+    (`results/dias_junho2014_seq.csv`).
+  - **Regra prática:** no máximo 6 processos do `e3ws_dia.py` neste PC.
+- **Catálogo:** o IG-EPN não oferece serviço FDSN, e o ISC só tem 13 eventos. Fica pendente o
+  formulário do IG-EPN. Antes de rodar o ano inteiro, discutir com o Pablo o
   picker e a sensibilidade (item 12).

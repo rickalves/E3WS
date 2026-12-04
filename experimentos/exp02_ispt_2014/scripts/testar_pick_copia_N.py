@@ -32,6 +32,7 @@ aic = pd.read_csv(os.path.join(pasta, "conferir_picks.csv"))   # picks AIC (mesm
 det = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(os.path.join(pasta, "det_*.csv")))], ignore_index=True)
 
 dia_lido, st_dia = None, None                    # guarda o dia lido (para nao ler de novo)
+linhas = []                                      # resultados (para salvar em CSV)
 for i, d in det.iterrows():                      # para cada deteccao...
     fim = UTCDateTime(d.det_fim_janela)          # ...fim da janela que disparou
     if fim.julday != dia_lido:                   # ...le o dia, se ainda nao leu
@@ -46,3 +47,6 @@ for i, d in det.iterrows():                      # para cada deteccao...
         difs.append(p - UTCDateTime(aic.P_AIC[i]))   # diferenca em segundos
     print("%s HHE congelado=%-5s  dif original %+.2f s | dif com E=copia de N %+.2f s"
           % (str(fim)[:19], d.hhe_congelado, difs[0], difs[1]))
+    linhas.append({"P_AIC": aic.P_AIC[i], "hhe_congelado": d.hhe_congelado,   # guarda a linha
+                   "dif_original_s": round(difs[0], 2), "dif_copia_N_s": round(difs[1], 2)})
+pd.DataFrame(linhas).to_csv(os.path.join(pasta, "testar_pick_copia_N.csv"), index=False)   # salva a tabela
