@@ -375,6 +375,7 @@ python scripts\testar_pick_copia_N.py results\validacao_NZ > results\testar_pick
 | `scripts/contexto_catalogo_igepn.py` | figura do catálogo IG-EPN 2012–2023 perto da ISPT |
 | `scripts/figura_picks_apresentacao.py` | figura em inglês do pick antes/depois da correção |
 | `scripts/figura_tipo_48.py` | versão da Figura 4.8 da tese para a ISPT (tempo × magnitude, cor = distância) |
+| `scripts/catalogo_regiao.py` | lê o catálogo IG-EPN (só M ≥ 3,5), filtra período e raio em volta da ISPT, compara com o ISC (`... 2014-01-01 2015-01-01 200 isc`) |
 | `scripts/gerar_apresentacao.py` | apresentação em inglês (`APRESENTACAO_ISPT2014_EN.pptx`; `pip install python-pptx`) |
 | `scripts/figuras_relatorio.py` | figuras para o Pablo: matrizes de confusão e tabela comparativa (`results/fig_*.png`) |
 | `scripts/gerar_relatorio_docx.py` | relatório Word do treino e da validação (`RELATORIO_treino_validacao_ISPT2014.docx`; precisa de `pip install python-docx`; rode antes o `figuras_relatorio.py`) |
