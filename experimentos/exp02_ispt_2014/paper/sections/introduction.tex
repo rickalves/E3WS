@@ -1,0 +1,14 @@
+\section{Introduction}
+
+Earthquake early warning (EEW) systems that work with a single station are attractive where station density is low: they need no network association and can issue a first estimate a few seconds after the P-wave arrival. E3WS (Ensemble Earthquake Early Warning System) is one such system \cite{lara2023e3ws}. It is a set of machine-learning (ML) models, based on gradient-boosted trees (XGBoost \cite{chen2016xgboost}), that detect an earthquake, pick the P-wave and estimate magnitude, distance, depth and back azimuth from as little as 3~s of P-wave recorded at one station. In its original study, E3WS reached 99.9\% success in separating earthquakes from noise and a P-pick mean absolute error (MAE) of 0.14~s \cite{lara2023e3ws}. % fonte: abstract de Lara et al. (2023), PDF conferido
+
+The picker and source models of E3WS are general, but the detector must be retrained for each station with its own noise, because noise is site specific \cite{lara2023e3ws}. This step is short in the original description, and it hides practical choices: which days of noise to use, how to remove earthquakes from them, which components to keep, and how to check that the new detector works.
+
+We faced these choices when applying E3WS to station ISPT, on Isla de la Plata, off the coast of central Ecuador. The station lies above the area of recurrent slow slip events (SSE) of the Ecuadorian subduction zone, which are accompanied by intense interface seismicity \cite{vallee2013sse}. This work is the first step of a study that aims to relate the seismicity detected at ISPT to geodetic slow slip, following the multi-year analysis of Ecuadorian seismicity in \cite{lara2024thesis} (Section~4.3), which used a station farther from the slow slip area. In 2014, however, the east component (HHE) of ISPT was frozen for six months, so the transfer of E3WS became a test of how an ML detector reacts to a failed channel.
+
+The contributions of this short paper are:
+\begin{enumerate}
+  \item a documented transfer of the E3WS detector to a new station, with the evidence that the original detector cannot be used without retraining;
+  \item a case of shortcut learning \cite{geirhos2020shortcut} caused by an instrument defect, which a standard random window test does not reveal and a whole-day validation does;
+  \item a simple mitigation (a detector without the failed channel, and a picker fed with a copy of a healthy channel), with its measured gains and its limits.
+\end{enumerate}

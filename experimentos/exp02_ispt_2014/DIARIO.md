@@ -412,3 +412,20 @@ estimativas de fonte do 1º semestre devem ser tratadas com cautela (ou usar só
 - **Apresentação:** 15 slides. Entraram o slide de contexto (catálogo 2012–2023), a matriz única, a Fig. 4.8
   de jul–dez e a Fig. 4.10.
 - **Catálogo:** a pasta `sismos_2012-202309_txt` que o usuário extraiu é idêntica à `pb_csv`.
+
+## 19. Artigo para Metodologia da Pesquisa II (14/12/2026) → `paper/`
+
+- **Pedido:** artigo curto em LaTeX com os resultados do exp02, seguindo `paper/PLANO_ARTIGO.md`.
+- **Produzido:** `paper/main.tex` + `paper/sections/` (IEEE conference, inglês, 6 páginas, 4 figuras, 3 tabelas),
+  `paper/refs.bib`, `paper/abstract_egu2027.md` e `paper/main.pdf`. Sem treino nem processamento contínuo.
+- **Figuras novas em inglês** (`paper/scripts/`), só a partir de arquivos prontos: glitch × M4,6, matrizes de
+  confusão e prob. de P em 13/06 (3C × NZ). A dos picks reaproveita `results/apresentacao_picks_en.png`.
+- **Correções encontradas ao conferir as fontes** (o artigo usa os valores corrigidos):
+  - no M4,6 de 13/06, o 3C chegou a **P = 0,78** numa janela (média de 3: 0,67), e não "≤ 0,001" como
+    dizem o relatório e o `RELATORIO_validacao.md`. O evento continua não detectado (abaixo de 0,80);
+  - jul–dez: o pico de P ≥ 0,8 vale para **19 de 26** eventos, e não 20 (item 18);
+  - os dados brutos são de 125 Hz (reamostrados para 100 Hz pelas funções do E3WS);
+  - a cópia do N no lugar do E congelado vale só para o picker, não para os modelos de fonte.
+- **Fontes dos números:** `paper/fontes/numeros_extra.txt` (`paper/scripts/numeros_extra.py`) e
+  `paper/fontes/ruido_detector_original_dia195.txt` (saída do teste do item 18, que não tinha sido salva).
+- **Pendências:** ver a lista de TODO em `paper/README.md`.

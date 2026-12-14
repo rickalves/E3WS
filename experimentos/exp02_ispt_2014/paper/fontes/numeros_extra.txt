@@ -1,0 +1,18 @@
+=== 1. Dia 164 (13/06/2014, HHE congelado): prob. de P de -5 s a +40 s de cada instante ===
+3C M4.6 14 km  max P 0.778 | max media de 3 0.670
+3C M3.8 11 km  max P 0.370 | max media de 3 0.216
+3C glitch HHE  max P 1.000 | max media de 3 0.974
+NZ M4.6 14 km  max P 1.000 | max media de 3 1.000
+NZ M3.8 11 km  max P 1.000 | max media de 3 0.980
+NZ glitch HHE  max P 1.000 | max media de 3 0.998
+
+=== 2. Validacao (13 dias, limiar 0,80): eventos achados por estado do HHE ===
+3C: HHE congelado 0/5 | HHE normal 2/4 | prob. maxima nos congelados 0.000
+NZ: HHE congelado 3/5 | HHE normal 2/4 | prob. maxima nos congelados 1.000
+
+=== 3. Jul-dez 2014, 3C, em volta dos eventos IG-EPN < 200 km ===
+eventos 26 | regra do gatilho 14 | pico de P >= 0,8 19
+<= 100 km: 13 eventos, gatilho 9 | > 100 km: 13 eventos, gatilho 5
+
+=== 4. Rodada continua jul-dez (3C, 6 dias) ===
+dias [271, 272, 286, 311, 327, 362] | janelas boas 515335 | deteccoes 6

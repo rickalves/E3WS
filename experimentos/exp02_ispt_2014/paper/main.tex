@@ -1,0 +1,50 @@
+% Artigo curto: E3WS na estacao ISPT (2014). Plano: PLANO_ARTIGO.md.
+% Compilar (a partir de paper/): latexmk -pdf main.tex   (ou pdflatex, bibtex, pdflatex, pdflatex)
+% Regras: todo numero tem "% fonte:" na primeira vez que aparece; sem travessoes; sem referencia inventada.
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\sisetup{group-separator={,}, group-minimum-digits=4}
+\graphicspath{{figures/}}
+% Marcador de pendencia (aparece em vermelho no PDF; remover todos antes da versao final)
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\begin{document}
+
+\title{Transferring a Single-Station Machine-Learning Earthquake Detector to a Station with a Failed Horizontal Channel: A Case Study at Isla de la Plata, Ecuador}
+
+\author{
+\IEEEauthorblockN{Henrique A. Raulino}
+\IEEEauthorblockA{Graduate Program in Electrical and\\Computer Engineering (PPGEEC)\\Federal University of Cear\'a (UFC)\\Fortaleza, Brazil}
+\and
+\IEEEauthorblockN{Pablo Lara}
+\IEEEauthorblockA{Universit\'e C\^ote d'Azur, IRD, CNRS,\\Observatoire de la C\^ote d'Azur,\\G\'eoazur, Valbonne, France\\\todo{confirm current affiliation}}
+\and
+\IEEEauthorblockN{Carlos Alexandre R. Fernandes}
+\IEEEauthorblockA{Federal University of Cear\'a (UFC)\\\todo{department and city}\\Brazil}
+}
+
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/data}
+\input{sections/method}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\section*{Data and Code Availability}
+Waveforms of station EC.ISPT were obtained through the IRIS/FDSN services; the reference catalog is the IG-EPN seismic catalog of Ecuador \cite{igepn_catalog}. All scripts, logs and intermediate results are in the repository \url{https://github.com/rickalves/E3WS}, branch \texttt{experimentos}, folder \texttt{experimentos/exp02\_ispt\_2014}. \todo{confirm the repository is public and the data source of ISPT (IRIS or IG-EPN)}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

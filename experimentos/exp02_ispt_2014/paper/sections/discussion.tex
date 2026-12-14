@@ -1,0 +1,26 @@
+\section{Discussion}
+
+\subsection{A channel defect turned into a feature}
+In the noise set, every window with undefined east features was noise, since 557{,}944 of the 1{,}029{,}441 noise windows had HHE frozen, while every earthquake window of the training set had three healthy components. A classifier can then separate the classes by the state of the east channel instead of by the seismic signal. This is the pattern known as shortcut learning \cite{geirhos2020shortcut}: a feature that is correlated with the label in the training data, but not causally related to it. The observations agree with this interpretation. The 3C detector missed all 5 events recorded with HHE frozen, even an M4.6 at 14~km whose P probability peaked at 0.78; it behaved like NZ when the channel was healthy; and removing the east features (NZ) restored the detections. We did not run a direct ablation (for instance, feeding the 3C detector with a copy of the north component), so the shortcut remains the most likely explanation rather than a demonstrated one.
+
+\subsection{Why the random test did not show it}
+The random 90/10 test gave above 99.9\% for both detectors because it reproduces the conditions of training: the held-out noise windows come from the same days as the training windows, overlap them by several seconds, and share the same channel defect; and no held-out earthquake has a frozen channel. The shortcut is therefore rewarded, not penalized. Only the validation on whole independent days, with real earthquakes recorded under the defect, exposed it. For any transfer of a single-station detector, we recommend (i) splitting noise by day, not by window, (ii) validating on continuous days that were never used in training, and (iii) reporting results separately for each state of the instrument.
+
+\subsection{Practical recommendations}
+Before building the noise set of a new station, the integrity of each channel should be checked over the whole period. If a channel fails for long intervals, two options are possible: train without it, as done here with NZ, at the cost of losing the back azimuth (which depends on the horizontal components), or make sure that the defect also appears in earthquake examples, for example by simulating a frozen component in part of the earthquake windows. The picker is affected too, but a copy of a healthy horizontal component is enough to recover accurate picks.
+
+\subsection{Sensitivity to small earthquakes}
+Both detectors are sensitive to earthquakes of about M3 and larger, but not to micro-earthquakes. On the quiet day of 14 July, a short-term/long-term average trigger fired 1{,}592 times; the largest event (13.8~$\mu$m/s on the vertical component) received a P probability of 0.998 (3C) and 0.999 (NZ), while 12 smaller ones (0.2 to 0.7~$\mu$m/s) received at most 0.08 (3C) and 0.005 (NZ). % fonte: RELATORIO sec. 6.2
+Two causes are likely: the earthquake training set contains only events of M $\geq 3$, and the noise mask leaves small earthquakes inside the noise, so the detector learns them as noise. This matters for our long-term goal, relating the seismicity near ISPT to slow slip, which depends on small events.
+
+\subsection{Limitations}
+\label{sec:limitations}
+\begin{itemize}
+  \item \textit{Small sample.} The main validation has 9 catalog events, on 13 days, at one station, in one year; the second-half test adds 26 events. We report counts, not confidence intervals, and differences such as 2/9 versus 5/9 must be read with this in mind.
+  \item \textit{Incomplete catalog.} The reference catalog contains only events of M $\geq 3.5$, so the recall measured here concerns these events only, and the true completeness at ISPT is unknown.
+  \item \textit{Picker fix applied afterwards.} The validation runs of Tables~\ref{tab:events} and \ref{tab:fp} were made before the picker fix; the corrected error comes from a separate test on the 10 NZ detections, and the source parameters of the first half still carry the early picks.
+  \item \textit{Optimistic window test.} Noise windows of the 90/10 test come from the same days as the training windows.
+  \item \textit{Detection criterion.} An event counts as detected by a time window around the expected P arrival, not by full phase association.
+  \item \textit{Uncatalogued detections.} Detections outside the catalog were classified as earthquakes or false alarms by visual inspection of the waveforms, by one analyst.
+  \item \textit{Micro-earthquakes.} The detectors do not detect events below about M3.
+\end{itemize}

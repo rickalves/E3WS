@@ -1,0 +1,7 @@
+# Saida do console de scripts/ruido_detector_original.py (rodado em 04/12/2026, DIARIO.md item 18).
+# Comando: python scripts/ruido_detector_original.py 195 1500 ART 3C NZ
+# 1500 janelas de 10 s sorteadas (semente 0) no dia 195 (14/07/2014, dia calmo, HHE bom).
+# A saida nao tinha sido salva em results/; foi copiada do registro da sessao para servir de fonte do artigo.
+[ART] dia 195, 1500 janelas de ruido: P>0.5 60.93% | P>0.8 44.73% | P>0.9 33.93% | media 0.5932
+[3C] dia 195, 1500 janelas de ruido: P>0.5 0.00% | P>0.8 0.00% | P>0.9 0.00% | media 0.0000
+[NZ] dia 195, 1500 janelas de ruido: P>0.5 0.00% | P>0.8 0.00% | P>0.9 0.00% | media 0.0000
