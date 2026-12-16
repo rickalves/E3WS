@@ -95,11 +95,11 @@ Compilar (a partir de `paper/seismica/`): `pdflatex main_seismica; bibtex main_s
 
 Pendências específicas da Seismica:
 - [ ] **Dados:** a revista não aceita "peça os dados aos autores". O texto diz que os registros da ISPT podem ser pedidos ao IG-EPN, que opera a rede; deve ser aceitável por ser o operador, mas confirme como os dados chegaram até nós.
-- [ ] **Zenodo, versão 2:** a versão 1 foi publicada em 16/12/2026 com o ok do Pablo, mas saiu com os arquivos da primeira montagem, sem o zip dos atributos de ruído e sem o Henrique entre os autores. Falta: (1) *Edit* no registro e acrescentar o Henrique como primeiro autor; (2) *New version* com os arquivos atuais de `zenodo_pacote/`, incluindo `E3WS_ISPT2014_noise_features.zip`.
+- [x] **Zenodo:** versão 2 publicada em 16/12/2026 (10.5281/zenodo.25302543), com o Henrique como primeiro autor e os 5 arquivos de `zenodo_pacote/` (código do commit a35eacd e atributos de ruído). MD5 dos 5 arquivos conferidos pela API do Zenodo contra os arquivos locais: todos iguais.
 
 ### Pacote Zenodo (registro publicado em 16/12/2026)
 
-**DOIs:** versão 1 = 10.5281/zenodo.25301619; DOI de conceito (todas as versões, aponta sempre para a mais nova) = **10.5281/zenodo.25301618**. O artigo cita o DOI de conceito (`raulino2026zenodo` em `seismica/refs_seismica.bib`), assim uma versão nova não exige mudar o texto. Conferido pela API do Zenodo em 16/12/2026: a versão 1 tem o zip do código do commit 23c25ac, `README.md`, `SHA256SUMS.txt` e `COMMIT.txt`, licença CC BY 4.0.
+**DOIs:** versão 1 = 10.5281/zenodo.25301619 (sem os atributos de ruído); versão 2 = 10.5281/zenodo.25302543; DOI de conceito (todas as versões, aponta sempre para a mais nova) = **10.5281/zenodo.25301618**. O artigo cita o DOI de conceito (`raulino2026zenodo` em `seismica/refs_seismica.bib`), assim uma versão nova não exige mudar o texto. Conferido pela API do Zenodo em 16/12/2026: a versão 1 tem o zip do código do commit 23c25ac, `README.md`, `SHA256SUMS.txt` e `COMMIT.txt`, licença CC BY 4.0.
 
 O que já é público e o que não pode ser:
 - **Já público no GitHub** (`rickalves/E3WS`, ramo `experimentos`): scripts, logs, resultados por dia, métricas, os dois detectores retreinados (`treino_DET/saved_models/`), o recorte do catálogo IG-EPN a 200 km e as fontes do artigo.
