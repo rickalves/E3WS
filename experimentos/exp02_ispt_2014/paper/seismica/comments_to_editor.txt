@@ -11,7 +11,7 @@ Please find our manuscript "E3WS at a Station with a Failed Horizontal Channel: 
 - The manuscript has not been posted as a preprint and is not under consideration elsewhere.
 - All co-authors have agreed to the contents of the manuscript and to its submission.
 - The use of an AI tool (Claude, Anthropic) is described in the Methodology section ("Use of AI tools").
-- Data: the waveforms of station ISPT (network EC) are not available from public FDSN data centres and can be requested from their operator, IG-EPN. The code, logs, intermediate results and retrained models are public on GitHub. Before publication we will archive a snapshot on Zenodo with a DOI, including the noise features computed from the ISPT records; the waveforms themselves are not redistributed because they belong to IG-EPN.
+- Data: the waveforms of station ISPT (network EC) are not available from public FDSN data centres and can be requested from their operator, IG-EPN. The code, logs, intermediate results and retrained models are public on GitHub. A snapshot is archived on Zenodo under the reserved DOI 10.5281/zenodo.25301619 (the record will be published before the article), including the noise features computed from the ISPT records; the waveforms themselves are not redistributed because they belong to IG-EPN.
 - We request the default CC-BY 4.0 licence.
 
 Thank you for considering our work.

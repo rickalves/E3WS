@@ -95,9 +95,11 @@ Compilar (a partir de `paper/seismica/`): `pdflatex main_seismica; bibtex main_s
 
 Pendências específicas da Seismica:
 - [ ] **Dados:** a revista não aceita "peça os dados aos autores". O texto diz que os registros da ISPT podem ser pedidos ao IG-EPN, que opera a rede; deve ser aceitável por ser o operador, mas confirme como os dados chegaram até nós.
-- [ ] **Código e dados derivados no Zenodo:** a revista não considera o GitHub um repositório permanente. O pacote já está preparado (seção "Pacote Zenodo" abaixo); falta o ok dos coautores, o envio pelo Henrique e citar o DOI no texto.
+- [ ] **Código e dados derivados no Zenodo:** a revista não considera o GitHub um repositório permanente. Rascunho criado e DOI reservado (10.5281/zenodo.25301619), já citado no texto; falta o ok dos coautores para publicar o registro.
 
-### Pacote Zenodo (preparado em 16/12/2026, não enviado)
+### Pacote Zenodo (preparado em 16/12/2026; rascunho criado com DOI reservado, não publicado)
+
+**DOI reservado:** 10.5281/zenodo.25301619 (rascunho salvo pelo Henrique em 16/12/2026). Já está no artigo (`raulino2026zenodo` em `seismica/refs_seismica.bib`), no `comments_to_editor.txt` e no README do registro. O DOI só resolve depois que o registro for publicado, o que depende do ok dos coautores.
 
 O que já é público e o que não pode ser:
 - **Já público no GitHub** (`rickalves/E3WS`, ramo `experimentos`): scripts, logs, resultados por dia, métricas, os dois detectores retreinados (`treino_DET/saved_models/`), o recorte do catálogo IG-EPN a 200 km e as fontes do artigo.
@@ -112,7 +114,7 @@ Arquivos em `zenodo/`:
 
 Passos para o Henrique, depois do ok dos coautores:
 1. `python paper/zenodo/montar_pacote.py --atributos` (a partir de `experimentos/exp02_ispt_2014/`).
-2. Em zenodo.org, *New upload*: enviar os arquivos de `zenodo_pacote/` e preencher com `zenodo_metadata.json`.
+2. Em zenodo.org, *New upload*: enviar os arquivos de `zenodo_pacote/` (os dois zips, `README.md`, `SHA256SUMS.txt` e `COMMIT.txt`) e preencher com `zenodo_metadata.json`.
 3. Usar "Reserve DOI" antes de publicar, pôr o DOI na seção "Data and code availability" e em `comments_to_editor.txt`, recompilar e só então publicar o registro. Um registro publicado no Zenodo não pode ser apagado.
 - [ ] Revisores sugeridos: opcionais (podem ir no campo "Comments to the Editor").
 - [ ] Ok dos coautores antes de submeter.

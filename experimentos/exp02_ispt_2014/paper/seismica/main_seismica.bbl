@@ -1,4 +1,4 @@
-\begin{thebibliography}{7}
+\begin{thebibliography}{8}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -52,6 +52,12 @@ Maeda, N.
 \newblock \emph{Zisin (Journal of the Seismological Society of Japan, 2nd
   ser.)}, 38\penalty0 (3):\penalty0 365--379, 1985.
 \newblock \doi{10.4294/zisin1948.38.3\_365}.
+
+\bibitem[Raulino et~al.(2026)Raulino, Lara, and Fernandes]{raulino2026zenodo}
+Raulino, H.~A., Lara, P., and Fernandes, C. A.~R.
+\newblock {E3WS} at a station with a failed horizontal channel ({EC.ISPT},
+  2014): code, results and models, 2026.
+\newblock \doi{10.5281/zenodo.25301619}.
 
 \bibitem[Vall{\'e}e et~al.(2013)Vall{\'e}e, Nocquet, Battaglia, Font, Segovia,
   R{\'e}gnier, Mothes, Jarrin, Cisneros, Vaca, Yepes, Martin, B{\'e}thoux, and

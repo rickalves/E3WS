@@ -68,11 +68,13 @@ def main():
     print(f"codigo e resultados: {z1.name} (commit {commit})")
 
     # 2) Atributos de ruido (opcional, porque sao derivados das formas de onda do IG-EPN e o envio depende de ok)
+    z2 = SAIDA / "E3WS_ISPT2014_noise_features.zip"
     if args.atributos:
-        z2 = SAIDA / "E3WS_ISPT2014_noise_features.zip"
         n = zip_atributos(z2)
-        gerados.append(z2)
         print(f"atributos de ruido: {z2.name} ({n} arquivos CSV)")
+    if z2.exists():
+        # Se o zip ja existia de uma rodada anterior, ele continua na lista de somas
+        gerados.append(z2)
 
     # 3) README do registro (em ingles, porque o registro e publico)
     leia = SAIDA / "README.md"

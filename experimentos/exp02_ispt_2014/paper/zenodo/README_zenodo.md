@@ -7,6 +7,8 @@ Live repository: https://github.com/rickalves/E3WS (branch `experimentos`, folde
 `experimentos/exp02_ispt_2014`). This archive is a static snapshot of that folder; the exact
 commit is in `COMMIT.txt`.
 
+DOI of this record: https://doi.org/10.5281/zenodo.25301619
+
 ## Files
 
 ### `E3WS_ISPT2014_code_results.zip`
