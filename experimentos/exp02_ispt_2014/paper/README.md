@@ -18,7 +18,8 @@ Artigo curto (6 páginas, IEEE conference, inglês) para a disciplina de Metodol
 | `main_pt.tex`, `sections_pt/*.tex` | versão em **português**, para validação pelo Prof. Carlos Alexandre. Mesmo conteúdo e números da versão em inglês; as figuras continuam com rótulos em inglês (dito nas legendas) |
 | `main_pt.pdf` | PDF da versão em português (7 p.) |
 | `brjg/` | versão para o **Brazilian Journal of Geophysics** (SBGf): `main_brjg.tex` (manuscrito anônimo) e `author_information.tex` (documento suplementar com os autores). Ver a seção "Versão BrJG" abaixo |
-| `jseismology/` | versão para o **Journal of Seismology** (Springer), revista escolhida: `main_jseis.tex` (arquivo único no modelo Springer Nature) e `main_jseis.pdf` (9 p.). Ver a seção "Versão Journal of Seismology" abaixo |
+| `jseismology/` | versão para o **Journal of Seismology** (Springer), guardada como reserva: `main_jseis.tex` (arquivo único no modelo Springer Nature) e `main_jseis.pdf` (9 p.). Ver a seção "Versão Journal of Seismology" abaixo |
+| `seismica/` | versão para a **Seismica**, revista escolhida em 16/12/2026: `main_seismica.tex` (modelo oficial de submissão), `main_seismica.pdf` (11 p.) e `comments_to_editor.txt`. Ver a seção "Versão Seismica" abaixo |
 
 **Atenção:** a versão oficial é a em inglês. Qualquer mudança de texto ou número feita numa versão deve ser repetida na outra.
 
@@ -75,7 +76,30 @@ Pendências específicas do BrJG:
 - [ ] Mandar os arquivos originais das figuras, a 300 dpi (já estão a 300 dpi em `figures/`).
 - [ ] Na versão final (depois de aceito), trocar a frase do repositório pelo link real e incluir os agradecimentos.
 
-## Versão Journal of Seismology (Springer) — revista escolhida em 16/12/2026
+## Versão Seismica — revista escolhida em 16/12/2026
+
+Revista diamante (sem taxa para publicar nem para ler), mantida pela comunidade de sismologia. Escolhida no lugar do Journal of Seismology, para não gastar a submissão nele. Regras tiradas das *Author guidelines*, do *Submission checklist* e das *Policies* (seismica.library.mcgill.ca), lidas em 16/12/2026, e do modelo oficial de submissão (github.com/WeAreSeismica/templates, pasta `submission_latex`):
+
+- **Modelo:** `seismica.cls` sem alterações e sem pacotes extras (as tabelas usam `\hline` em vez de booktabs). A classe já põe numeração de linhas e espaço duplo, como a revista pede na submissão.
+- **Revisão:** identificada para os revisores (*single-anonymous*), sem anonimizar. Os pareceres são publicados junto com o artigo aceito.
+- **Resumo:** no máximo 200 palavras, sem referências (o nosso tem 194). **Resumo não técnico:** opcional, até 200 palavras (o nosso tem 191).
+- **Autores:** ORCID dos três; contribuições só com os papéis CRediT (`\credit` no preâmbulo).
+- **Seções finais:** Acknowledgements, Data and code availability, Competing interests.
+- **Uso de IA:** descrito na Metodologia ("Use of AI tools"), como a política da revista pede quando a ferramenta contribuiu para o conteúdo.
+- **Sem carta de apresentação:** o campo "Comments to the Editor" traz a contagem de palavras e os avisos; o texto está em `seismica/comments_to_editor.txt`.
+- **Tamanho:** cerca de 3.000 palavras no texto principal, 4 figuras e 3 tabelas. Artigos de pesquisa têm "tipicamente de 3.000 a 10.000 palavras"; estamos no limite de baixo.
+- **Bibliografia:** `seismica/refs_seismica.bib` é uma cópia de `refs.bib` com o `_` do DOI de Maeda escapado (o pacote `doi` da classe não aceita `_` puro). A revista pede um `.bib` só com as obras citadas, e é o caso.
+- Sem link para títulos de seção: a referência à seção do picker virou "see the results on P picking".
+
+Compilar (a partir de `paper/seismica/`): `pdflatex main_seismica; bibtex main_seismica; pdflatex main_seismica; pdflatex main_seismica`. Para a submissão inicial basta o PDF, enviado pelo site da revista depois de criar uma conta.
+
+Pendências específicas da Seismica:
+- [ ] **Dados:** a revista não aceita "peça os dados aos autores". O texto diz que os registros da ISPT podem ser pedidos ao IG-EPN, que opera a rede; deve ser aceitável por ser o operador, mas confirme como os dados chegaram até nós.
+- [ ] **Código:** a revista não considera o GitHub um repositório permanente. Antes da publicação, criar um *release* e arquivar no Zenodo (gera um DOI) e citar esse DOI. Isso publica o código, então só com o ok dos coautores.
+- [ ] Revisores sugeridos: opcionais (podem ir no campo "Comments to the Editor").
+- [ ] Ok dos coautores antes de submeter.
+
+## Versão Journal of Seismology (Springer) — reserva (substituída pela Seismica em 16/12/2026)
 
 Escolhida por ser sem custo para a UFC (acordo transformativo CAPES com a Springer Nature, conforme a planilha do toolhub.hylix.app/capesfree; confirmar no portal da CAPES), revisão não cega e revisores sugeridos opcionais. Regras tiradas das *Submission guidelines* da revista (link.springer.com/journal/10950/submission-guidelines), lidas em 16/12/2026:
 
