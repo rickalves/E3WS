@@ -30,13 +30,13 @@
 % Afiliacao do Pablo conferida no ORCID (dez/2026); campus do Prof. Carlos (Fortaleza) informado pelo Henrique
 \author{
 \IEEEauthorblockN{Henrique A. Raulino\,\orcidlink{0009-0001-7366-4583}}
-\IEEEauthorblockA{Programa de P\'os-Gradua\c{c}\~ao em\\Engenharia El\'etrica e de\\Computa\c{c}\~ao (PPGEEC)\\Universidade Federal do Cear\'a (UFC)\\Fortaleza, Brasil}
+\IEEEauthorblockA{Programa de P\'os-Gradua\c{c}\~ao em\\Engenharia El\'etrica e de\\Computa\c{c}\~ao (PPGEEC)\\Universidade Federal do Cear\'a (UFC)\\Fortaleza, Brasil\\\todo{e-mail}}
 \and
 \IEEEauthorblockN{Pablo Lara\,\orcidlink{0000-0003-3357-6471}}
-\IEEEauthorblockA{Earth and Environmental Sciences\\Division (EES-17)\\Los Alamos National Laboratory\\Los Alamos, NM, EUA}
+\IEEEauthorblockA{Earth and Environmental Sciences\\Division (EES-17)\\Los Alamos National Laboratory\\Los Alamos, NM, EUA\\pablo.elara@ieee.org}
 \and
 \IEEEauthorblockN{Carlos Alexandre R. Fernandes\,\orcidlink{0000-0002-9933-9930}}
-\IEEEauthorblockA{Universidade Federal do Cear\'a (UFC)\\Fortaleza, Brasil}
+\IEEEauthorblockA{Programa de P\'os-Gradua\c{c}\~ao em\\Engenharia El\'etrica e de\\Computa\c{c}\~ao (PPGEEC)\\Universidade Federal do Cear\'a (UFC)\\Fortaleza, Brasil\\alexandrefernandes@ufc.br}
 }
 
 \maketitle
@@ -50,7 +50,8 @@
 \input{sections_pt/conclusion}
 
 \section*{Disponibilidade de Dados e C\'odigo}
-As formas de onda da esta\c{c}\~ao EC.ISPT foram obtidas pelos servi\c{c}os IRIS/FDSN; o cat\'alogo de refer\^encia \'e o cat\'alogo s\'ismico do IG-EPN do Equador \cite{igepn_catalog}. Todos os scripts, logs e resultados intermedi\'arios est\~ao no reposit\'orio \url{https://github.com/rickalves/E3WS}, branch \texttt{experimentos}, pasta \texttt{experimentos/exp02\_ispt\_2014}. \todo{confirmar se o reposit\'orio \'e p\'ublico e a origem dos dados da ISPT (IRIS ou IG-EPN)}
+% Origem conferida: a rede EC nao tem DOI no registro da FDSN e a ISPT nao e distribuida pelos servicos FDSN publicos (IRIS/EarthScope, GEOFON), dez/2026.
+A esta\c{c}\~ao ISPT pertence \`a Rede S\'ismica do Equador (c\'odigo de rede FDSN EC), operada pelo Instituto Geof\'isico da Escuela Polit\'ecnica Nacional (IG-EPN). As suas formas de onda n\~ao s\~ao distribu\'idas por centros de dados FDSN p\'ublicos; os registros de 2014 usados aqui est\~ao dispon\'iveis no IG-EPN mediante solicita\c{c}\~ao. O cat\'alogo de refer\^encia \'e o cat\'alogo s\'ismico do IG-EPN do Equador \cite{igepn_catalog}. O c\'odigo est\'a dispon\'ivel publicamente em \url{https://github.com/rickalves/E3WS} (branch \texttt{experimentos}, pasta \texttt{experimentos/exp02\_ispt\_2014}), um \textit{fork} do reposit\'orio do E3WS; ele cont\'em os scripts de treino e de processamento, os logs, os resultados intermedi\'arios e os scripts que geram todas as figuras deste artigo (\texttt{paper/scripts/}).
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

@@ -1,14 +1,14 @@
 \section{Station and Data}
 
 \subsection{Station ISPT and the frozen east channel}
-We used the continuous records of 2014 of channels HHE, HHN and HHZ of station EC.ISPT (Isla de la Plata, Ecuador; $1.262^\circ$S, $81.075^\circ$W), sampled at 125~Hz. % fonte: cabecalho dos arquivos miniSEED (sampling_rate = 125.0); scripts/e3ws_dia.py (STA_LAT, STA_LON)
+We used the continuous records of 2014 of channels HHE, HHN and HHZ of station EC.ISPT (Isla de la Plata, Ecuador; $1.262^\circ$S, $81.075^\circ$W), recorded at a native sampling rate of 125~Hz (station metadata, both 2014 epochs). % fonte: pz/pb_ISPT.xml (SampleRate 125.0 nas epocas 2012-02-23 e 2014-07-08 de HH?); cabecalho dos miniSEED (sampling_rate = 125.0); scripts/e3ws_dia.py (STA_LAT, STA_LON)
 From 1 January to 8 July 2014 the HHE channel was frozen at $-8{,}382{,}254$ counts, close to the 24-bit limit, with occasional spikes; short intervals of normal operation occur within this period. % fonte: RELATORIO_treino_validacao_ISPT2014.md sec. 2; results/canais_mortos_2014.csv
 From 9 July to 31 December all three channels are healthy. In frozen windows the 45 features computed from the east component are undefined (NaN). Fig.~\ref{fig:glitch} shows the instant when the channel freezes again on 13 June 2014 and, for comparison, an M4.6 earthquake 3~hours later, when HHE is already frozen.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.85\textwidth]{fig_glitch.png}
-  \caption{Station ISPT on 13 June 2014. (a) At 15:03 UTC the HHE channel jumps to its frozen value and a short pulse appears on HHN and HHZ; this glitch is the only confirmed false alarm in the validation. (b) M4.6 earthquake at 14~km (IG-EPN) at 18:10 UTC, with HHE frozen. HHE in raw counts; HHN and HHZ band-pass filtered between 1 and 20~Hz. Script: \texttt{paper/scripts/fig\_glitch\_en.py}.}
+  \caption{Station ISPT on 13 June 2014. (a) At 15:03 UTC the HHE channel jumps to its frozen value and a short pulse appears on HHN and HHZ; this glitch is the only confirmed false alarm in the validation. (b) M4.6 earthquake at 14~km (IG-EPN) at 18:10 UTC, with HHE frozen. HHE in raw counts; HHN and HHZ band-pass filtered between 1 and 20~Hz.}
   \label{fig:glitch}
 \end{figure*}
 

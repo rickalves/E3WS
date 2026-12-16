@@ -394,7 +394,7 @@ estimativas de fonte do 1º semestre devem ser tratadas com cautela (ou usar só
   - mas, num dia calmo (195), chama de P **45 % das janelas de ruído** (`scripts/ruido_detector_original.py`).
   - **Conclusão:** ele "acha tudo" porque dispara em tudo. O treino com ruído da ISPT é necessário.
 - **Teste em volta dos 26 eventos** (`scripts/fonte_eventos_catalogo.py` → `results/fonte_eventos_jul_dez_3C.csv`):
-  - **3C:** 14 de 26 com a regra do gatilho (média de 3 ≥ 0,8); 20 de 26 contando o pico de P ≥ 0,8;
+  - **3C:** 14 de 26 com a regra do gatilho (média de 3 ≥ 0,8); 19 de 26 contando o pico de P ≥ 0,8 (corrigido em 16/12/2026: antes dizia 20; recontado em `results/prob_eventos_jul_dez_3C.txt` e no CSV);
   - **N+Z:** fica abaixo do 3C quando o HHE está bom.
   - **Perdidos que chamam atenção:**
     - M4,9 de 29/11 (124 km): sinal claro, P fraca, P = 0,002;

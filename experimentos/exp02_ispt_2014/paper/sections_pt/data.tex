@@ -2,14 +2,14 @@
 \section{Esta\c{c}\~ao e Dados}
 
 \subsection{A esta\c{c}\~ao ISPT e o canal leste congelado}
-Usamos os registros cont\'inuos de 2014 dos canais HHE, HHN e HHZ da esta\c{c}\~ao EC.ISPT (Isla de la Plata, Equador; $1,262^\circ$S, $81,075^\circ$O), amostrados a 125~Hz. % fonte: cabecalho dos arquivos miniSEED (sampling_rate = 125.0); scripts/e3ws_dia.py (STA_LAT, STA_LON)
+Usamos os registros cont\'inuos de 2014 dos canais HHE, HHN e HHZ da esta\c{c}\~ao EC.ISPT (Isla de la Plata, Equador; $1,262^\circ$S, $81,075^\circ$O), com taxa de amostragem nativa de 125~Hz (metadados da esta\c{c}\~ao, nas duas \'epocas de 2014). % fonte: pz/pb_ISPT.xml (SampleRate 125.0 nas epocas 2012-02-23 e 2014-07-08 de HH?); cabecalho dos miniSEED (sampling_rate = 125.0); scripts/e3ws_dia.py (STA_LAT, STA_LON)
 De 1\textsuperscript{o} de janeiro a 8 de julho de 2014 o canal HHE ficou congelado em $-8.382.254$ \textit{counts}, perto do limite de 24 bits, com picos ocasionais; h\'a curtos intervalos de funcionamento normal dentro desse per\'iodo. % fonte: RELATORIO_treino_validacao_ISPT2014.md sec. 2; results/canais_mortos_2014.csv
 De 9 de julho a 31 de dezembro os tr\^es canais est\~ao saud\'aveis. Nas janelas congeladas, os 45 atributos calculados a partir da componente leste ficam indefinidos (NaN). A Fig.~\ref{fig:glitch} mostra o instante em que o canal volta a congelar em 13 de junho de 2014 e, para compara\c{c}\~ao, um terremoto M4,6 tr\^es horas depois, com o HHE j\'a congelado.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.85\textwidth]{fig_glitch.png}
-  \caption{Esta\c{c}\~ao ISPT em 13 de junho de 2014. (a) \`As 15:03 UTC o canal HHE salta para o seu valor congelado e um pulso curto aparece em HHN e HHZ; essa falha (\textit{glitch}) \'e o \'unico alarme falso confirmado na valida\c{c}\~ao. (b) Terremoto M4,6 a 14~km (IG-EPN) \`as 18:10 UTC, com o HHE congelado. HHE em \textit{counts} brutos; HHN e HHZ filtrados entre 1 e 20~Hz. R\'otulos da figura em ingl\^es. Script: \texttt{paper/scripts/fig\_glitch\_en.py}.}
+  \caption{Esta\c{c}\~ao ISPT em 13 de junho de 2014. (a) \`As 15:03 UTC o canal HHE salta para o seu valor congelado e um pulso curto aparece em HHN e HHZ; essa falha (\textit{glitch}) \'e o \'unico alarme falso confirmado na valida\c{c}\~ao. (b) Terremoto M4,6 a 14~km (IG-EPN) \`as 18:10 UTC, com o HHE congelado. HHE em \textit{counts} brutos; HHN e HHZ filtrados entre 1 e 20~Hz.}
   \label{fig:glitch}
 \end{figure*}
 

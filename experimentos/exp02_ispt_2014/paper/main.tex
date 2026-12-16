@@ -24,13 +24,13 @@
 % Afiliacao do Pablo conferida no ORCID (dez/2026); campus do Prof. Carlos (Fortaleza) informado pelo Henrique
 \author{
 \IEEEauthorblockN{Henrique A. Raulino\,\orcidlink{0009-0001-7366-4583}}
-\IEEEauthorblockA{Graduate Program in Electrical and\\Computer Engineering (PPGEEC)\\Federal University of Cear\'a (UFC)\\Fortaleza, Brazil}
+\IEEEauthorblockA{Graduate Program in Electrical and\\Computer Engineering (PPGEEC)\\Federal University of Cear\'a (UFC)\\Fortaleza, Brazil\\\todo{e-mail}}
 \and
 \IEEEauthorblockN{Pablo Lara\,\orcidlink{0000-0003-3357-6471}}
-\IEEEauthorblockA{Earth and Environmental Sciences\\Division (EES-17)\\Los Alamos National Laboratory\\Los Alamos, NM, USA}
+\IEEEauthorblockA{Earth and Environmental Sciences\\Division (EES-17)\\Los Alamos National Laboratory\\Los Alamos, NM, USA\\pablo.elara@ieee.org}
 \and
 \IEEEauthorblockN{Carlos Alexandre R. Fernandes\,\orcidlink{0000-0002-9933-9930}}
-\IEEEauthorblockA{Federal University of Cear\'a (UFC)\\Fortaleza, Brazil}
+\IEEEauthorblockA{Graduate Program in Electrical and\\Computer Engineering (PPGEEC)\\Federal University of Cear\'a (UFC)\\Fortaleza, Brazil\\alexandrefernandes@ufc.br}
 }
 
 \maketitle
@@ -44,7 +44,8 @@
 \input{sections/conclusion}
 
 \section*{Data and Code Availability}
-Waveforms of station EC.ISPT were obtained through the IRIS/FDSN services; the reference catalog is the IG-EPN seismic catalog of Ecuador \cite{igepn_catalog}. All scripts, logs and intermediate results are in the repository \url{https://github.com/rickalves/E3WS}, branch \texttt{experimentos}, folder \texttt{experimentos/exp02\_ispt\_2014}. \todo{confirm the repository is public and the data source of ISPT (IRIS or IG-EPN)}
+% Origem conferida: a rede EC nao tem DOI no registro da FDSN e a ISPT nao e distribuida pelos servicos FDSN publicos (IRIS/EarthScope, GEOFON), dez/2026.
+Station ISPT belongs to the Ecuador Seismic Network (FDSN network code EC), operated by the Instituto Geof\'isico of the Escuela Polit\'ecnica Nacional (IG-EPN). Its waveforms are not distributed through public FDSN data centres; the 2014 records used here are available from IG-EPN upon request. The reference catalog is the IG-EPN seismic catalog of Ecuador \cite{igepn_catalog}. The code is publicly available at \url{https://github.com/rickalves/E3WS} (branch \texttt{experimentos}, folder \texttt{experimentos/exp02\_ispt\_2014}), a fork of the E3WS repository; it contains the training and processing scripts, the logs, the intermediate results and the scripts that produce every figure of this paper (\texttt{paper/scripts/}).
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

@@ -45,7 +45,7 @@ A Fig. 4 é `results/apresentacao_picks_en.png`, copiada para `figures/fig_picks
 ## Correções encontradas ao conferir as fontes
 
 1. **Pico de P do 3C no M4,6 de 13/06:** o relatório e o `RELATORIO_validacao.md` dizem "P ≤ 0,001 até no M4,6". Na verdade o 3C chegou a **0,78** numa janela (média de 3 janelas: 0,67), abaixo do limiar. A conclusão se mantém (o evento não disparou), mas o número estava errado. O artigo usa 0,78 (`fontes/numeros_extra.txt`).
-2. **Jul–dez, pico de P ≥ 0,8:** o DIARIO item 18 diz 20 de 26. O CSV dá **19 de 26**. O artigo usa 19.
+2. **Jul–dez, pico de P ≥ 0,8:** o DIARIO item 18 dizia 20 de 26. O CSV e o `prob_eventos_jul_dez_3C.txt` dão **19 de 26**. O artigo usa 19, e o DIARIO e o plano foram corrigidos.
 3. **Taxa de amostragem:** os dados brutos da ISPT são de 125 Hz; as funções do E3WS reamostram para 100 Hz.
 4. **Cópia do N:** vale só para o picker; os modelos de fonte continuam recebendo o HHE congelado.
 5. **Interpretação:** o "atalho" (shortcut learning) é tratado no texto como a explicação mais provável, não como fato provado, porque não houve teste de ablação.
@@ -55,8 +55,14 @@ A Fig. 4 é `results/apresentacao_picks_en.png`, copiada para `figures/fig_picks
 - [x] Afiliações preenchidas a partir do ORCID (dez/2026): Pablo Lara, Los Alamos National Laboratory (EES-17), ORCID 0000-0003-3357-6471; Prof. Carlos Alexandre, UFC campus Fortaleza (informado pelo Henrique; o ORCID ainda mostra Sobral), ORCID 0000-0002-9933-9930.
 - [ ] Confirmar com os coautores a ordem dos autores e se o Pablo quer usar LANL (atual) ou Géoazur (onde fez a tese).
 - [x] ORCID do Henrique incluído (0009-0001-7366-4583).
-- [ ] Confirmar se o repositório `rickalves/E3WS` é público e de onde vieram os dados da ISPT (IRIS ou IG-EPN), na seção "Data and Code Availability".
-- [ ] Conferir no Zotero as referências marcadas CONFERIR em `refs.bib` (XGBoost, Geirhos, Maeda, Vallée, catálogo IG-EPN) e, se quiser, acrescentar DOIs verificados.
+- [x] Repositório `rickalves/E3WS` é público (fork do E3WS, conferido com `gh`). A rede EC (Ecuador Seismic Network, IG-EPN) não tem DOI na FDSN e a ISPT não está nos centros FDSN públicos; o artigo diz que os dados estão disponíveis no IG-EPN mediante solicitação.
+- [ ] Henrique: confirmar como os dados de 2014 chegaram (pelo Pablo? direto do IG-EPN?) e se a frase "available from IG-EPN upon request" está certa.
+- [x] Taxa nativa de 125 Hz confirmada no StationXML (`pz/pb_ISPT.xml`, épocas HH? de 2012-02-23 e 2014-07-08).
+- [x] Afiliação do Prof. Carlos completada com o PPGEEC; e-mails do Pablo e do Prof. Carlos incluídos.
+- [ ] E-mail do Henrique no cabeçalho (está `\todo` em vermelho).
+- [x] Notas de produção ("Script: ...", "Rótulos da figura em inglês") retiradas das legendas; os scripts ficam citados só na seção de disponibilidade.
+- [x] Referências conferidas na Crossref e no HAL (dez/2026): DOI, número e páginas em todas; Vallée com a lista completa de 14 autores; título do Maeda corrigido ("Phase Time", "Auto-Processing").
+- [ ] Depois (o que um revisor cobraria): ablação do 3C com cópia do N só em volta dos 5 eventos do 1º semestre; teste 90/10 com ruído dividido por dia. Não rodados: precisam do ok do Henrique.
 - [ ] Decidir se cita Rolandone et al. (2018) na introdução (está no plano; ficou de fora para não citar de memória).
 - [ ] A Fig. 4 tem um travessão ("1–15 Hz") e "M~3" dentro da imagem; refazer com hífen se a regra valer também para figuras.
 - [ ] Revisar o resumo da EGU e mandar aos coautores; conferir limite de palavras, sessão e taxa na página da EGU27.
