@@ -95,11 +95,11 @@ Compilar (a partir de `paper/seismica/`): `pdflatex main_seismica; bibtex main_s
 
 Pendências específicas da Seismica:
 - [ ] **Dados:** a revista não aceita "peça os dados aos autores". O texto diz que os registros da ISPT podem ser pedidos ao IG-EPN, que opera a rede; deve ser aceitável por ser o operador, mas confirme como os dados chegaram até nós.
-- [ ] **Código e dados derivados no Zenodo:** a revista não considera o GitHub um repositório permanente. Rascunho criado e DOI reservado (10.5281/zenodo.25301619), já citado no texto; falta o ok dos coautores para publicar o registro.
+- [ ] **Zenodo, versão 2:** a versão 1 foi publicada em 16/12/2026 com o ok do Pablo, mas saiu com os arquivos da primeira montagem, sem o zip dos atributos de ruído e sem o Henrique entre os autores. Falta: (1) *Edit* no registro e acrescentar o Henrique como primeiro autor; (2) *New version* com os arquivos atuais de `zenodo_pacote/`, incluindo `E3WS_ISPT2014_noise_features.zip`.
 
-### Pacote Zenodo (preparado em 16/12/2026; rascunho criado com DOI reservado, não publicado)
+### Pacote Zenodo (registro publicado em 16/12/2026)
 
-**DOI reservado:** 10.5281/zenodo.25301619 (rascunho salvo pelo Henrique em 16/12/2026). Já está no artigo (`raulino2026zenodo` em `seismica/refs_seismica.bib`), no `comments_to_editor.txt` e no README do registro. O DOI só resolve depois que o registro for publicado, o que depende do ok dos coautores.
+**DOIs:** versão 1 = 10.5281/zenodo.25301619; DOI de conceito (todas as versões, aponta sempre para a mais nova) = **10.5281/zenodo.25301618**. O artigo cita o DOI de conceito (`raulino2026zenodo` em `seismica/refs_seismica.bib`), assim uma versão nova não exige mudar o texto. Conferido pela API do Zenodo em 16/12/2026: a versão 1 tem o zip do código do commit 23c25ac, `README.md`, `SHA256SUMS.txt` e `COMMIT.txt`, licença CC BY 4.0.
 
 O que já é público e o que não pode ser:
 - **Já público no GitHub** (`rickalves/E3WS`, ramo `experimentos`): scripts, logs, resultados por dia, métricas, os dois detectores retreinados (`treino_DET/saved_models/`), o recorte do catálogo IG-EPN a 200 km e as fontes do artigo.
