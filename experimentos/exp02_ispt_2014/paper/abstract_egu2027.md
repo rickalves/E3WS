@@ -6,10 +6,10 @@
 > Prazo dos resumos: 12/01/2027, 13:00 CET.
 > Contagem: cerca de 330 palavras (só o corpo do resumo).
 
-**Title:** E3WS at a station with a failed horizontal channel: Isla de la Plata, Ecuador
+**Title:** Retraining E3WS for a station with a frozen horizontal channel
 
-**Authors:** Henrique A. Raulino (1), Pablo Lara (2), Carlos Alexandre R. Fernandes (1)
-(1) Federal University of Ceará, Fortaleza, Brazil; (2) Université Côte d'Azur, IRD, CNRS, Observatoire de la Côte d'Azur, Géoazur, Valbonne, France *(confirmar as afiliações)*
+**Authors:** Henrique A. Raulino (1), Pablo Lara (2, ORCID 0000-0003-3357-6471), Carlos Alexandre R. Fernandes (3, ORCID 0000-0002-9933-9930)
+(1) PPGEEC, Federal University of Ceará, Fortaleza, Brazil; (2) Earth and Environmental Sciences Division (EES-17), Los Alamos National Laboratory, Los Alamos, NM, USA; (3) Computer Engineering, Campus Sobral, Federal University of Ceará, Sobral, Brazil *(afiliações 2 e 3 tiradas do ORCID; confirmar com os coautores)*
 
 ---
 

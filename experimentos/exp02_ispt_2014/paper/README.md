@@ -44,7 +44,9 @@ A Fig. 4 é `results/apresentacao_picks_en.png`, copiada para `figures/fig_picks
 
 ## TODO (antes de entregar / submeter)
 
-- [ ] Confirmar autores, ordem e afiliações com o Pablo e o Prof. Carlos Alexandre (departamento e cidade do Prof. Carlos; afiliação atual do Pablo). Ver os `\todo` em vermelho no PDF.
+- [x] Afiliações preenchidas a partir do ORCID (dez/2026): Pablo Lara, Los Alamos National Laboratory (EES-17), ORCID 0000-0003-3357-6471; Prof. Carlos Alexandre, Engenharia de Computação, UFC campus Sobral, ORCID 0000-0002-9933-9930.
+- [ ] Confirmar com os coautores a ordem dos autores e se o Pablo quer usar LANL (atual) ou Géoazur (onde fez a tese).
+- [ ] Incluir o ORCID do Henrique, se houver.
 - [ ] Confirmar se o repositório `rickalves/E3WS` é público e de onde vieram os dados da ISPT (IRIS ou IG-EPN), na seção "Data and Code Availability".
 - [ ] Conferir no Zotero as referências marcadas CONFERIR em `refs.bib` (XGBoost, Geirhos, Maeda, Vallée, catálogo IG-EPN) e, se quiser, acrescentar DOIs verificados.
 - [ ] Decidir se cita Rolandone et al. (2018) na introdução (está no plano; ficou de fora para não citar de memória).
