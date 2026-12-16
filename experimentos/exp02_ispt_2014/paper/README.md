@@ -17,8 +17,8 @@ Artigo curto (6 páginas, IEEE conference, inglês) para a disciplina de Metodol
 | `main.pdf` | PDF compilado |
 | `main_pt.tex`, `sections_pt/*.tex` | versão em **português**, para validação pelo Prof. Carlos Alexandre. Mesmo conteúdo e números da versão em inglês; as figuras continuam com rótulos em inglês (dito nas legendas) |
 | `main_pt.pdf` | PDF da versão em português (7 p.) |
-
 | `brjg/` | versão para o **Brazilian Journal of Geophysics** (SBGf): `main_brjg.tex` (manuscrito anônimo) e `author_information.tex` (documento suplementar com os autores). Ver a seção "Versão BrJG" abaixo |
+| `jseismology/` | versão para o **Journal of Seismology** (Springer), revista escolhida: `main_jseis.tex` (arquivo único no modelo Springer Nature) e `main_jseis.pdf` (9 p.). Ver a seção "Versão Journal of Seismology" abaixo |
 
 **Atenção:** a versão oficial é a em inglês. Qualquer mudança de texto ou número feita numa versão deve ser repetida na outra.
 
@@ -74,6 +74,27 @@ Pendências específicas do BrJG:
 - [ ] Figuras: as instruções dizem para não pôr legendas dentro das figuras. Os títulos de painel (por exemplo "(a) 3C (E, N, Z): 90/10 window test") talvez precisem virar só "(a)", com a descrição passando para a legenda.
 - [ ] Mandar os arquivos originais das figuras, a 300 dpi (já estão a 300 dpi em `figures/`).
 - [ ] Na versão final (depois de aceito), trocar a frase do repositório pelo link real e incluir os agradecimentos.
+
+## Versão Journal of Seismology (Springer) — revista escolhida em 16/12/2026
+
+Escolhida por ser sem custo para a UFC (acordo transformativo CAPES com a Springer Nature, conforme a planilha do toolhub.hylix.app/capesfree; confirmar no portal da CAPES), revisão não cega e revisores sugeridos opcionais. Regras tiradas das *Submission guidelines* da revista (link.springer.com/journal/10950/submission-guidelines), lidas em 16/12/2026:
+
+- **Modelo:** Springer Nature LaTeX template (`sn-jnl.cls` versão 3.1, dez/2024), com a opção `[iicol]` que a revista recomenda e o estilo de referências `sn-basic` (autor-ano). O modelo pede **um único `.tex`** (sem `\input`), então o corpo foi copiado de `brjg/sections/` para dentro de `jseismology/main_jseis.tex`.
+- **Resumo:** 150 a 250 palavras (o nosso tem 221). **Palavras-chave:** 4 a 6 (usamos 6). **Article Highlights:** 3 frases de até 120 caracteres, em linguagem não técnica, logo após o resumo.
+- **Seções numeradas** (até 3 níveis), títulos em minúsculas depois da primeira palavra.
+- **Statements and Declarations** antes das referências: Funding, Competing interests, Data availability, Code availability e Author contributions (formato "Conceptualization: nome; ..."). Contribuições e conflitos também são informados no formulário da submissão.
+- **Uso de IA:** a revista exige que o uso de modelos de linguagem (além de correção de texto) seja descrito na Metodologia. Há uma subseção "Use of AI tools" com um rascunho em vermelho para os autores confirmarem.
+- **Revisores sugeridos:** opcionais ("Authors are welcome to suggest...").
+
+Compilar (a partir de `paper/jseismology/`): `pdflatex main_jseis; bibtex main_jseis; pdflatex main_jseis; pdflatex main_jseis` (9 p.).
+
+Arquivos para enviar no sistema da revista: `main_jseis.tex`, `main_jseis.bbl` (a bibliografia já processada, porque o `.tex` aponta para `../refs.bib`), `sn-jnl.cls`, `sn-basic.bst`, as 4 figuras de `../figures/` e o `main_jseis.pdf`.
+
+Pendências específicas do Journal of Seismology:
+- [ ] Preencher **Funding** (bolsa e número do processo, ou "No funding was received...").
+- [ ] Confirmar com os coautores **Author contributions** e a frase de **Use of AI tools** (ambas em vermelho) e remover as marcas `[TODO]`.
+- [ ] Carta de apresentação (cover letter), que o sistema pede.
+- [ ] Ok dos coautores antes de submeter.
 
 ## TODO (antes de entregar / submeter)
 
