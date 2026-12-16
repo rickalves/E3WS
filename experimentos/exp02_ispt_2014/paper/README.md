@@ -93,7 +93,7 @@ Arquivos para enviar no sistema da revista: `main_jseis.tex`, `main_jseis.bbl` (
 Pendências específicas do Journal of Seismology:
 - [ ] Preencher **Funding** (bolsa e número do processo, ou "No funding was received...").
 - [ ] Confirmar com os coautores **Author contributions** e a frase de **Use of AI tools** (ambas em vermelho) e remover as marcas `[TODO]`.
-- [ ] Carta de apresentação (cover letter), que o sistema pede.
+- [x] Carta de apresentação: `jseismology/cover_letter.tex` e `.pdf` (1 p.). Ela afirma que todos os autores aprovaram a submissão: só enviar depois do ok do Pablo e do Prof. Carlos.
 - [ ] Ok dos coautores antes de submeter.
 
 ## TODO (antes de entregar / submeter)

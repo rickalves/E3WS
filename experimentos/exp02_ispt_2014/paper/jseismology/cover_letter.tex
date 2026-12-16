@@ -1,0 +1,39 @@
+% Carta de apresentacao (cover letter) para a submissao ao Journal of Seismology.
+% Numeros iguais aos de main_jseis.tex (fontes indicadas la). Enviar so depois do ok dos coautores.
+% Compilar (a partir de paper/jseismology/): pdflatex cover_letter
+\documentclass[11pt,a4paper]{letter}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\signature{Henrique Alves Raulino\\
+On behalf of all authors\\
+Graduate Program in Electrical and Computer Engineering (PPGEEC)\\
+Federal University of Cear\'a (UFC), Fortaleza, Brazil\\
+\href{mailto:henrique.raulino@alu.ufc.br}{henrique.raulino@alu.ufc.br}\\
+ORCID: \url{https://orcid.org/0009-0001-7366-4583}}
+\address{}
+\date{16 December 2026}
+\longindentation=0pt \indentedwidth=\textwidth  % assinatura alinhada a esquerda, com a largura toda
+
+\begin{document}
+\begin{letter}{The Editor\\Journal of Seismology}
+
+\opening{Dear Editor,}
+
+We submit the manuscript ``E3WS at a Station with a Failed Horizontal Channel: Isla de la Plata, Ecuador'', by Henrique Alves Raulino, Pablo Lara and Carlos Alexandre R. Fernandes, for consideration as a Research Article in \emph{Journal of Seismology}.
+
+Single-station machine-learning systems for earthquake early warning, such as E3WS, need a detector retrained with the noise of each new station. We transferred E3WS to station ISPT (Isla de la Plata, Ecuador) for 2014, a year in which the east component was frozen for the first six months, and report what happened. The original detector labelled 44.7\% of noise windows at ISPT as P waves. Retrained with local noise and all three components, the detector scored above 99.99\% on a random window test, yet triggered on only 2 of 9 catalog events in 13 independent whole days, and on none of the 5 events recorded while the east component was frozen. A detector using only the north and vertical components triggered on 5 of 9 events, including all 3 within 100~km, with one false alarm in 13 days. Replacing the frozen channel by a copy of the north channel reduced the P-pick error from 0.56~s to 0.07~s.
+
+We interpret the failure of the three-component detector as shortcut learning from a channel defect correlated with the noise label, and we present this as the most likely explanation rather than a demonstrated one. We believe the study will interest the readers of the journal because it concerns a practical step in deploying machine-learning detectors at real stations: a random test on windows can hide a failure that only a validation on whole independent days reveals. The manuscript gives simple recommendations for this step: check the integrity of each channel before building the noise set, and validate on continuous days not used in training. All scripts, logs and intermediate results are publicly available.
+
+This manuscript is original, has not been published before and is not under consideration for publication elsewhere. All authors have approved the manuscript and agree with its submission to \emph{Journal of Seismology}. The authors have no competing interests to declare.
+
+Thank you for considering our work.
+
+\closing{Sincerely,}
+
+\end{letter}
+\end{document}
