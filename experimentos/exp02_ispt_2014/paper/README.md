@@ -95,7 +95,25 @@ Compilar (a partir de `paper/seismica/`): `pdflatex main_seismica; bibtex main_s
 
 Pendências específicas da Seismica:
 - [ ] **Dados:** a revista não aceita "peça os dados aos autores". O texto diz que os registros da ISPT podem ser pedidos ao IG-EPN, que opera a rede; deve ser aceitável por ser o operador, mas confirme como os dados chegaram até nós.
-- [ ] **Código:** a revista não considera o GitHub um repositório permanente. Antes da publicação, criar um *release* e arquivar no Zenodo (gera um DOI) e citar esse DOI. Isso publica o código, então só com o ok dos coautores.
+- [ ] **Código e dados derivados no Zenodo:** a revista não considera o GitHub um repositório permanente. O pacote já está preparado (seção "Pacote Zenodo" abaixo); falta o ok dos coautores, o envio pelo Henrique e citar o DOI no texto.
+
+### Pacote Zenodo (preparado em 16/12/2026, não enviado)
+
+O que já é público e o que não pode ser:
+- **Já público no GitHub** (`rickalves/E3WS`, ramo `experimentos`): scripts, logs, resultados por dia, métricas, os dois detectores retreinados (`treino_DET/saved_models/`), o recorte do catálogo IG-EPN a 200 km e as fontes do artigo.
+- **Não versionado, entra no Zenodo se os coautores aprovarem:** os atributos de ruído da ISPT (`treino_DET/atr_noise/ISPT/`, 4,3 GB). São derivados das formas de onda do IG-EPN. A versão `ISPT_v1_mascara_estrita` foi descartada e fica de fora.
+- **Não pode ser publicado por nós:** as formas de onda da ISPT (17 GB). A estação é do IG-EPN e não está em nenhum serviço FDSN público (consultados em 16/12/2026: IRIS/EarthScope, GEOFON e o fedcatalog da IRIS não retornam a rede EC). Publicar exigiria autorização do IG-EPN.
+- **Já público em outro lugar:** os atributos de terremotos e os modelos originais do E3WS (Lara et al., 2023, Google Drive do E3WS). Só são citados.
+
+Arquivos em `zenodo/`:
+- `montar_pacote.py`: monta os arquivos em `experimentos/exp02_ispt_2014/zenodo_pacote/` (ignorada pelo git). O zip do código vem do `git archive` do commit atual, sem `.pptx`/`.docx`. A opção `--atributos` acrescenta o zip dos atributos de ruído. Também grava `SHA256SUMS.txt` e `COMMIT.txt`.
+- `README_zenodo.md`: README do registro, em inglês (o que tem em cada zip, o que ficou de fora e por quê).
+- `zenodo_metadata.json`: campos para o formulário do Zenodo (título, autores com ORCID, licença CC BY 4.0, palavras-chave, ligações com o GitHub e com o artigo do E3WS).
+
+Passos para o Henrique, depois do ok dos coautores:
+1. `python paper/zenodo/montar_pacote.py --atributos` (a partir de `experimentos/exp02_ispt_2014/`).
+2. Em zenodo.org, *New upload*: enviar os arquivos de `zenodo_pacote/` e preencher com `zenodo_metadata.json`.
+3. Usar "Reserve DOI" antes de publicar, pôr o DOI na seção "Data and code availability" e em `comments_to_editor.txt`, recompilar e só então publicar o registro. Um registro publicado no Zenodo não pode ser apagado.
 - [ ] Revisores sugeridos: opcionais (podem ir no campo "Comments to the Editor").
 - [ ] Ok dos coautores antes de submeter.
 

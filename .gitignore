@@ -4,3 +4,6 @@ __pycache__/
 # Dados de treino grandes do exp02 (refazer com experimentos/exp02_ispt_2014/GUIA.md, passos D2 e D5)
 experimentos/exp02_ispt_2014/treino_DET/atr_eq/
 experimentos/exp02_ispt_2014/treino_DET/atr_noise/
+
+# Pacote local do registro Zenodo do artigo (gerar com experimentos/exp02_ispt_2014/paper/zenodo/montar_pacote.py)
+experimentos/exp02_ispt_2014/zenodo_pacote/

@@ -1,0 +1,19 @@
+{
+  "_comentario": "Campos para preencher o formulario de novo registro em zenodo.org (Upload > New upload). Nao enviar sem o ok dos coautores.",
+  "upload_type": "dataset",
+  "title": "E3WS at a station with a failed horizontal channel (EC.ISPT, 2014): code, results and models",
+  "creators": [
+    {"name": "Raulino, Henrique Alves", "affiliation": "Federal University of Ceara (UFC), PPGEEC", "orcid": "0009-0001-7366-4583"},
+    {"name": "Lara, Pablo", "affiliation": "Los Alamos National Laboratory, EES-17", "orcid": "0000-0003-3357-6471"},
+    {"name": "Fernandes, Carlos Alexandre R.", "affiliation": "Federal University of Ceara (UFC), PPGEEC", "orcid": "0000-0002-9933-9930"}
+  ],
+  "description": "Supplementary archive for the manuscript 'E3WS at a Station with a Failed Horizontal Channel: Isla de la Plata, Ecuador', submitted to Seismica. Contains the processing and training scripts, the two retrained E3WS detectors, day-long detection results for 2014, logs, metrics, catalog subsets and the sources of every figure. The ISPT waveforms belong to IG-EPN and are not included. See README.md.",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "keywords": ["earthquake detection", "machine learning", "single station", "E3WS", "Ecuador", "station quality"],
+  "related_identifiers": [
+    {"relation": "isSupplementTo", "identifier": "https://github.com/rickalves/E3WS", "resource_type": "software"},
+    {"relation": "references", "identifier": "10.1029/2023JB026575", "resource_type": "publication-article"}
+  ],
+  "language": "eng"
+}
