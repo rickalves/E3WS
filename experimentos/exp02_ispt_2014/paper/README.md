@@ -59,7 +59,7 @@ A Fig. 4 é `results/apresentacao_picks_en.png`, copiada para `figures/fig_picks
 - [ ] Henrique: confirmar como os dados de 2014 chegaram (pelo Pablo? direto do IG-EPN?) e se a frase "available from IG-EPN upon request" está certa.
 - [x] Taxa nativa de 125 Hz confirmada no StationXML (`pz/pb_ISPT.xml`, épocas HH? de 2012-02-23 e 2014-07-08).
 - [x] Afiliação do Prof. Carlos completada com o PPGEEC; e-mails do Pablo e do Prof. Carlos incluídos.
-- [ ] E-mail do Henrique no cabeçalho (está `\todo` em vermelho).
+- [x] E-mail institucional do Henrique no cabeçalho (henrique.raulino@alu.ufc.br).
 - [x] Notas de produção ("Script: ...", "Rótulos da figura em inglês") retiradas das legendas; os scripts ficam citados só na seção de disponibilidade.
 - [x] Referências conferidas na Crossref e no HAL (dez/2026): DOI, número e páginas em todas; Vallée com a lista completa de 14 autores; título do Maeda corrigido ("Phase Time", "Auto-Processing").
 - [ ] Depois (o que um revisor cobraria): ablação do 3C com cópia do N só em volta dos 5 eventos do 1º semestre; teste 90/10 com ruído dividido por dia. Não rodados: precisam do ok do Henrique.
