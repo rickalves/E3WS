@@ -91,9 +91,9 @@ Compilar (a partir de `paper/jseismology/`): `pdflatex main_jseis; bibtex main_j
 Arquivos para enviar no sistema da revista: `main_jseis.tex`, `main_jseis.bbl` (a bibliografia já processada, porque o `.tex` aponta para `../refs.bib`), `sn-jnl.cls`, `sn-basic.bst`, as 4 figuras de `../figures/` e o `main_jseis.pdf`.
 
 Pendências específicas do Journal of Seismology:
-- [ ] Preencher **Funding** (bolsa e número do processo, ou "No funding was received...").
-- [ ] Confirmar com os coautores **Author contributions** e a frase de **Use of AI tools** (ambas em vermelho) e remover as marcas `[TODO]`.
-- [ ] Declaração de uso de IA: `jseismology/ai_declaration.tex` e `.pdf` (1 p.), coerente com a subseção "Use of AI tools" do manuscrito. Período de uso tirado do git (nov. a dez. de 2026). Confirmar com os coautores e remover a marca em vermelho.
+- [ ] **Funding:** está "No funding was received for conducting this study.". Se houver bolsa (CAPES, FUNCAP etc.), trocar pela agência e o número do processo.
+- [x] Marcas [TODO] retiradas (16/12/2026); Author contributions e Use of AI tools em validação com os coautores por contato direto.
+- [ ] Declaração de uso de IA: `jseismology/ai_declaration.tex` e `.pdf` (1 p.), coerente com a subseção "Use of AI tools" do manuscrito. Período de uso tirado do git (nov. a dez. de 2026). Marca em vermelho retirada; em validação com os coautores.
 - [x] Carta de apresentação: `jseismology/cover_letter.tex` e `.pdf` (1 p.). Ela afirma que todos os autores aprovaram a submissão: só enviar depois do ok do Pablo e do Prof. Carlos.
 - [ ] Ok dos coautores antes de submeter.
 
