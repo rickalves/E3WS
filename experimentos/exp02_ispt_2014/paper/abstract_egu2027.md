@@ -6,7 +6,7 @@
 > Prazo dos resumos: 12/01/2027, 13:00 CET.
 > Contagem: cerca de 330 palavras (só o corpo do resumo).
 
-**Title:** Transferring a single-station machine-learning earthquake detector to a station with a failed horizontal channel: shortcut learning at Isla de la Plata, Ecuador
+**Title:** E3WS at a station with a failed horizontal channel: Isla de la Plata, Ecuador
 
 **Authors:** Henrique A. Raulino (1), Pablo Lara (2), Carlos Alexandre R. Fernandes (1)
 (1) Federal University of Ceará, Fortaleza, Brazil; (2) Université Côte d'Azur, IRD, CNRS, Observatoire de la Côte d'Azur, Géoazur, Valbonne, France *(confirmar as afiliações)*
