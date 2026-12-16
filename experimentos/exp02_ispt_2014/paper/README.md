@@ -54,7 +54,7 @@ A Fig. 4 é `results/apresentacao_picks_en.png`, copiada para `figures/fig_picks
 
 - [x] Afiliações preenchidas a partir do ORCID (dez/2026): Pablo Lara, Los Alamos National Laboratory (EES-17), ORCID 0000-0003-3357-6471; Prof. Carlos Alexandre, UFC campus Fortaleza (informado pelo Henrique; o ORCID ainda mostra Sobral), ORCID 0000-0002-9933-9930.
 - [ ] Confirmar com os coautores a ordem dos autores e se o Pablo quer usar LANL (atual) ou Géoazur (onde fez a tese).
-- [ ] Incluir o ORCID do Henrique, se houver.
+- [x] ORCID do Henrique incluído (0009-0001-7366-4583).
 - [ ] Confirmar se o repositório `rickalves/E3WS` é público e de onde vieram os dados da ISPT (IRIS ou IG-EPN), na seção "Data and Code Availability".
 - [ ] Conferir no Zotero as referências marcadas CONFERIR em `refs.bib` (XGBoost, Geirhos, Maeda, Vallée, catálogo IG-EPN) e, se quiser, acrescentar DOIs verificados.
 - [ ] Decidir se cita Rolandone et al. (2018) na introdução (está no plano; ficou de fora para não citar de memória).
