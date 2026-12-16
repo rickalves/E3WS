@@ -1,0 +1,22 @@
+Texto para colar no campo "Comments to the Editor" na submissao a Seismica.
+(A revista nao exige carta de apresentacao; este campo deve trazer a contagem de palavras e, se houver, preprint e sugestoes de revisores.)
+Contagem feita em 16/12/2026 sobre main_seismica.tex: texto principal sem resumos, legendas e referencias.
+---------------------------------------------------------------------------------------------------
+
+Dear Editor,
+
+Please find our manuscript "E3WS at a Station with a Failed Horizontal Channel: Isla de la Plata, Ecuador", submitted as a Research Article.
+
+- Word count of the main text (excluding abstracts, figure and table captions, and references): about 3,000 words. The manuscript has 4 figures and 3 tables.
+- The manuscript has not been posted as a preprint and is not under consideration elsewhere.
+- All co-authors have agreed to the contents of the manuscript and to its submission.
+- The use of an AI tool (Claude, Anthropic) is described in the Methodology section ("Use of AI tools").
+- Data: the waveforms of station ISPT (network EC) are not available from public FDSN data centres and can be requested from their operator, IG-EPN. The code, logs and intermediate results are public on GitHub, and we will archive a snapshot on Zenodo with a DOI before publication.
+- We request the default CC-BY 4.0 licence.
+
+Thank you for considering our work.
+
+Henrique Alves Raulino (corresponding author)
+Federal University of Ceara (UFC), Fortaleza, Brazil
+henrique.raulino@alu.ufc.br
+ORCID: 0009-0001-7366-4583
