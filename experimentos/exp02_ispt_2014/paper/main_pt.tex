@@ -1,0 +1,58 @@
+% Versao em PORTUGUES do artigo (para validacao pelo Prof. Carlos Alexandre).
+% A versao oficial e main.tex (ingles); o conteudo e os numeros sao os mesmos. Ao mudar um, mudar o outro.
+% Compilar (a partir de paper/): pdflatex main_pt; bibtex main_pt; pdflatex main_pt; pdflatex main_pt
+% Regras: todo numero tem "% fonte:" na primeira vez que aparece; sem travessoes; sem referencia inventada.
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}       % hifenizacao e nomes (Resumo, Tabela, Figura) em portugues
+\usepackage{icomma}               % virgula decimal sem espaco extra no modo matematico
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{orcidlink} % icone do ORCID ao lado do nome (depois do hyperref, para o link nao ganhar borda)
+% Numeros no padrao brasileiro: 1.121.641 e 0,80
+\sisetup{group-separator={.}, output-decimal-marker={,}, group-minimum-digits=4}
+\graphicspath{{figures/}}
+% Marcador de pendencia (aparece em vermelho no PDF; remover todos antes da versao final)
+\newcommand{\todo}[1]{\textcolor{red}{[PENDENTE: #1]}}
+% Nome das palavras-chave em portugues (o IEEEtran usa "Index Terms")
+\renewcommand{\IEEEkeywordsname}{Palavras-chave}
+
+\begin{document}
+
+\title{Retreinamento do E3WS para uma Esta\c{c}\~ao com um Canal Horizontal Congelado}
+
+% Afiliacao do Pablo conferida no ORCID (dez/2026); campus do Prof. Carlos (Fortaleza) informado pelo Henrique
+\author{
+\IEEEauthorblockN{Henrique A. Raulino}
+\IEEEauthorblockA{Programa de P\'os-Gradua\c{c}\~ao em\\Engenharia El\'etrica e de\\Computa\c{c}\~ao (PPGEEC)\\Universidade Federal do Cear\'a (UFC)\\Fortaleza, Brasil}
+\and
+\IEEEauthorblockN{Pablo Lara\,\orcidlink{0000-0003-3357-6471}}
+\IEEEauthorblockA{Earth and Environmental Sciences\\Division (EES-17)\\Los Alamos National Laboratory\\Los Alamos, NM, EUA}
+\and
+\IEEEauthorblockN{Carlos Alexandre R. Fernandes\,\orcidlink{0000-0002-9933-9930}}
+\IEEEauthorblockA{Universidade Federal do Cear\'a (UFC)\\Fortaleza, Brasil}
+}
+
+\maketitle
+
+\input{sections_pt/abstract}
+\input{sections_pt/introduction}
+\input{sections_pt/data}
+\input{sections_pt/method}
+\input{sections_pt/results}
+\input{sections_pt/discussion}
+\input{sections_pt/conclusion}
+
+\section*{Disponibilidade de Dados e C\'odigo}
+As formas de onda da esta\c{c}\~ao EC.ISPT foram obtidas pelos servi\c{c}os IRIS/FDSN; o cat\'alogo de refer\^encia \'e o cat\'alogo s\'ismico do IG-EPN do Equador \cite{igepn_catalog}. Todos os scripts, logs e resultados intermedi\'arios est\~ao no reposit\'orio \url{https://github.com/rickalves/E3WS}, branch \texttt{experimentos}, pasta \texttt{experimentos/exp02\_ispt\_2014}. \todo{confirmar se o reposit\'orio \'e p\'ublico e a origem dos dados da ISPT (IRIS ou IG-EPN)}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

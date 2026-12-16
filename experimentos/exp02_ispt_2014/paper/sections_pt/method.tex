@@ -1,0 +1,36 @@
+% Metodo (traducao de sections/method.tex)
+\section{M\'etodo}
+
+\subsection{Atributos e pr\'e-processamento}
+Mantivemos o processamento do E3WS sem altera\c{c}\~oes \cite{lara2023e3ws}: os registros s\~ao reamostrados para 100~Hz, a resposta do instrumento \'e removida com os metadados da esta\c{c}\~ao (sa\'ida em acelera\c{c}\~ao) e os tra\c{c}os s\~ao filtrados entre 1 e 7~Hz. Cada janela de 10~s gera 140 atributos calculados nos dom\'inios temporal, espectral e cepstral: 45 por componente e mais 5 que combinam componentes. % fonte: functions/pb_utils_v16.py (resample 100 Hz, remove_response ACC); RELATORIO sec. 3.1 e 3.2
+Em opera\c{c}\~ao cont\'inua a janela avan\c{c}a em passos de 1~s.
+
+\subsection{Conjuntos de treino}
+\textit{Terremotos.} Usamos o conjunto oficial de atributos de terremotos distribu\'ido com o E3WS (M $\geq 3$): \num{167525} janelas de \num{21778} terremotos, das quais \num{70193} rotuladas como P e \num{97332} como S. % fonte: results/treino_DET_log.txt (linha "Terremotos")
+Nenhum desses registros vem da ISPT.
+
+\textit{Ru\'ido.} Sorteamos 24 dias de 2014 (dois por m\^es), dos quais 13 t\^em o canal HHE congelado. Foram exclu\'idos dias com eventos do IG-EPN a menos de 300~km, telessismos de M $\geq 6,5$ ou dados incompletos. Os terremotos dentro dos dias escolhidos foram mascarados com um disparador STA/LTA recursivo na componente vertical (1 a 7~Hz, 60~s/240~s, liga em 2,8, desliga em 0,5, $\pm 60$~s em torno de cada disparo), como nas ferramentas de ru\'ido do E3WS; a m\'ascara removeu apenas 0,5\% das janelas. % fonte: RELATORIO sec. 3.1; GUIA.md D3 e D5 (mascara do Pablo)
+O resultado foram \num{1029441} janelas de ru\'ido utiliz\'aveis (passo de 2~s), \num{557944} delas com a componente leste congelada; \num{900000} foram sorteadas para o treino, como na configura\c{c}\~ao original. % fonte: results/treino_DET_log.txt; scripts/treinar_DET.py (N_RUIDO = 900000)
+
+\subsection{Detectores}
+Os dois detectores s\~ao uma etapa de padroniza\c{c}\~ao seguida de um classificador XGBoost \cite{chen2016xgboost} com tr\^es classes (ru\'ido, P, S), \num{6000} \'arvores de profundidade 4 e taxa de aprendizado 0,05; os demais hiperpar\^ametros s\~ao os do E3WS. % fonte: scripts/treinar_DET.py linhas 64 a 69
+\begin{itemize}
+  \item \textbf{3C} usa os 140 atributos das tr\^es componentes (tempo de treino de 22,8~min);
+  \item \textbf{NZ} usa apenas os 90 atributos das componentes norte e vertical (11,1~min).
+\end{itemize}
+O treino foi feito na GPU de um notebook (NVIDIA RTX 3050). % fonte: results/treino_DET_log.txt e treino_DET_NZ_log.txt (tempo total); RELATORIO sec. 3.2
+Tamb\'em avaliamos o detector distribu\'ido com o E3WS, treinado com o ru\'ido da esta\c{c}\~ao SLRZ no Peru, sem nenhum retreinamento (``detector original'').
+
+\subsection{Disparo, marca\c{c}\~ao da onda P e estimativa da fonte}
+O disparo segue o script de tempo real do E3WS: um evento \'e declarado quando a probabilidade m\'edia de P das 3 \'ultimas janelas chega a 0,80, e o disparador \'e rearmado quando a probabilidade m\'edia de ru\'ido das 5 \'ultimas janelas chega a 0,99. % fonte: scripts/e3ws_dia.py (docstring, passo 4)
+A chegada da onda P \'e o m\'aximo da curva do \textit{picker} do E3WS nos \'ultimos 8~s da janela que disparou. Magnitude e dist\^ancia s\~ao estimadas com os modelos de fonte do E3WS a partir de uma janela que come\c{c}a 7~s antes da marca\c{c}\~ao da P e termina 46~s depois dela (atributos calculados entre 1 e 45~Hz). % fonte: scripts/e3ws_dia.py, funcao caracterizar
+Quando o HHE est\'a congelado, passamos uma c\'opia da componente norte no lugar da leste apenas para o \textit{picker} (Se\c{c}\~ao~\ref{sec:picker}); os modelos de fonte continuam recebendo o canal congelado.
+
+\subsection{Protocolo de avalia\c{c}\~ao}
+Avaliamos os detectores em tr\^es n\'iveis de realismo crescente:
+\begin{enumerate}
+  \item \textit{Teste aleat\'orio 90/10.} Foram separados 10\% dos terremotos (divis\~ao por evento) e 10\% das janelas de ru\'ido (\num{90000}, divis\~ao por janela). Como janelas de ru\'ido dos mesmos dias aparecem no treino e no teste, esse teste \'e otimista para o ru\'ido.
+  \item \textit{Valida\c{c}\~ao em dias inteiros.} 13 dias que n\~ao foram usados no treino, processados continuamente com passo de 1~s: 6 dias calmos (3 com o HHE congelado) e 7 dias com eventos do IG-EPN a menos de 200~km, num total de 9 eventos. Um evento conta como detectado quando o tempo da P do E3WS cai entre o tempo de origem menos 5~s e o tempo de origem mais $d/5,5 + 15$~s, onde $d$ \'e a dist\^ancia epicentral em km. % fonte: RELATORIO sec. 4.2
+  \item \textit{Segundo semestre de 2014.} Com os tr\^es canais saud\'aveis, rodamos o detector 3C em torno dos 26 eventos do IG-EPN a menos de 200~km entre 9 de julho e 31 de dezembro, e continuamente em 6 dias inteiros. % fonte: DIARIO.md item 18; fontes/numeros_extra.txt sec. 3 e 4
+\end{enumerate}
+Os tempos da P do E3WS foram comparados com uma marca\c{c}\~ao independente pelo crit\'erio de informa\c{c}\~ao de Akaike (AIC) \cite{maeda1985aic} na componente vertical filtrada entre 1 e 15~Hz. Toda detec\c{c}\~ao fora do cat\'alogo foi inspecionada nas formas de onda.

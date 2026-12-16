@@ -1,0 +1,11 @@
+% Resumo (traducao de sections/abstract.tex). Fontes dos numeros comentadas onde aparecem primeiro.
+\begin{abstract}
+Detectores de esta\c{c}\~ao \'unica baseados em aprendizado de m\'aquina para alerta s\'ismico antecipado, como o E3WS, precisam de um detector retreinado com o ru\'ido de cada nova esta\c{c}\~ao. Relatamos o que aconteceu ao transferir o E3WS para a esta\c{c}\~ao ISPT (Isla de la Plata, Equador) no ano de 2014, quando a componente leste ficou congelada durante os seis primeiros meses. O detector original, treinado para outra esta\c{c}\~ao, classificou como onda P 44,7\% das janelas de ru\'ido da ISPT. % fonte: fontes/ruido_detector_original_dia195.txt
+Retreinado com ru\'ido local e as tr\^es componentes (3C), o detector superou 99,99\% num teste aleat\'orio 90/10 por janela, mas disparou em apenas 2 de 9 eventos do cat\'alogo em 13 dias inteiros independentes, e em nenhum dos 5 eventos registrados com a componente leste congelada. % fonte: results/metricas_artigo.txt; results/taxas_deteccao.txt; fontes/numeros_extra.txt
+Um detector que usa apenas as componentes norte e vertical (NZ) disparou em 5 de 9 eventos, incluindo os 3 a menos de 100~km, com um alarme falso em 13 dias causado por uma falha do instrumento. Substituir o canal congelado por uma c\'opia do canal norte reduziu o erro da marca\c{c}\~ao da onda P de 0,56~s para 0,07~s (n = 10). % fonte: results/metricas_artigo.txt sec. 3
+Interpretamos a falha do 3C como aprendizado por atalho (\textit{shortcut learning}) a partir de um defeito de canal correlacionado com o r\'otulo de ru\'ido. A amostra \'e pequena, mas a li\c{c}\~ao \'e geral: validar detectores transferidos em dias inteiros independentes e verificar a integridade dos canais antes de montar o conjunto de ru\'ido.
+\end{abstract}
+
+\begin{IEEEkeywords}
+alerta s\'ismico antecipado, aprendizado de m\'aquina, detec\c{c}\~ao com esta\c{c}\~ao \'unica, XGBoost, aprendizado por atalho, Equador
+\end{IEEEkeywords}

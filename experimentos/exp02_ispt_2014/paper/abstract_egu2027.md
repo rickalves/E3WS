@@ -9,7 +9,7 @@
 **Title:** Retraining E3WS for a station with a frozen horizontal channel
 
 **Authors:** Henrique A. Raulino (1), Pablo Lara (2, ORCID 0000-0003-3357-6471), Carlos Alexandre R. Fernandes (3, ORCID 0000-0002-9933-9930)
-(1) PPGEEC, Federal University of Ceará, Fortaleza, Brazil; (2) Earth and Environmental Sciences Division (EES-17), Los Alamos National Laboratory, Los Alamos, NM, USA; (3) Computer Engineering, Campus Sobral, Federal University of Ceará, Sobral, Brazil *(afiliações 2 e 3 tiradas do ORCID; confirmar com os coautores)*
+(1) PPGEEC, Federal University of Ceará, Fortaleza, Brazil; (2) Earth and Environmental Sciences Division (EES-17), Los Alamos National Laboratory, Los Alamos, NM, USA; (3) Federal University of Ceará, Fortaleza, Brazil *(afiliação 2 tirada do ORCID; confirmar com os coautores)*
 
 ---
 

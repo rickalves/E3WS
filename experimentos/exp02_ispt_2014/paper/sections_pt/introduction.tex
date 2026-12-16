@@ -1,0 +1,15 @@
+% Introducao (traducao de sections/introduction.tex)
+\section{Introdu\c{c}\~ao}
+
+Sistemas de alerta s\'ismico antecipado (EEW, do ingl\^es \textit{earthquake early warning}) que funcionam com uma \'unica esta\c{c}\~ao s\~ao atraentes onde a densidade de esta\c{c}\~oes \'e baixa: n\~ao precisam de associa\c{c}\~ao em rede e podem emitir uma primeira estimativa poucos segundos ap\'os a chegada da onda P. O E3WS (\textit{Ensemble Earthquake Early Warning System}) \'e um desses sistemas \cite{lara2023e3ws}. Ele \'e um conjunto de modelos de aprendizado de m\'aquina (AM), baseados em \'arvores com \textit{gradient boosting} (XGBoost \cite{chen2016xgboost}), que detectam um terremoto, marcam a onda P e estimam magnitude, dist\^ancia, profundidade e azimute reverso a partir de apenas 3~s de onda P registrados numa esta\c{c}\~ao. No estudo original, o E3WS atingiu 99,9\% de acerto ao separar terremotos de ru\'ido e um erro absoluto m\'edio (MAE) de 0,14~s na marca\c{c}\~ao da onda P \cite{lara2023e3ws}. % fonte: abstract de Lara et al. (2023), PDF conferido
+
+Os modelos de marca\c{c}\~ao (\textit{picker}) e de fonte do E3WS s\~ao gerais, mas o detector precisa ser retreinado para cada esta\c{c}\~ao com o seu pr\'oprio ru\'ido, porque o ru\'ido depende do local \cite{lara2023e3ws}. Essa etapa \'e descrita brevemente no trabalho original e esconde escolhas pr\'aticas: quais dias de ru\'ido usar, como retirar deles os terremotos, quais componentes manter e como verificar se o novo detector funciona.
+
+Enfrentamos essas escolhas ao aplicar o E3WS \`a esta\c{c}\~ao ISPT, na Isla de la Plata, em frente \`a costa central do Equador. A esta\c{c}\~ao fica acima da \'area de eventos de deslizamento lento (SSE, do ingl\^es \textit{slow slip events}) recorrentes da zona de subduc\c{c}\~ao equatoriana, que s\~ao acompanhados de intensa sismicidade na interface \cite{vallee2013sse}. Este trabalho \'e o primeiro passo de um estudo que busca relacionar a sismicidade detectada na ISPT ao deslizamento lento observado pela geod\'esia, seguindo a an\'alise de v\'arios anos da sismicidade equatoriana em \cite{lara2024thesis} (Se\c{c}\~ao~4.3), que usou uma esta\c{c}\~ao mais distante da \'area de deslizamento lento. Em 2014, por\'em, a componente leste (HHE) da ISPT ficou congelada por seis meses, e a transfer\^encia do E3WS tornou-se um teste de como um detector de AM reage a um canal com defeito.
+
+As contribui\c{c}\~oes deste artigo curto s\~ao:
+\begin{enumerate}
+  \item uma transfer\^encia documentada do detector do E3WS para uma nova esta\c{c}\~ao, com a evid\^encia de que o detector original n\~ao pode ser usado sem retreinamento;
+  \item um caso de aprendizado por atalho \cite{geirhos2020shortcut} causado por um defeito do instrumento, que um teste aleat\'orio por janela n\~ao revela e uma valida\c{c}\~ao em dias inteiros revela;
+  \item uma mitiga\c{c}\~ao simples (um detector sem o canal com defeito e um \textit{picker} alimentado com a c\'opia de um canal saud\'avel), com os ganhos medidos e os seus limites.
+\end{enumerate}

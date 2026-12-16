@@ -1,0 +1,123 @@
+% Resultados (traducao de sections/results.tex)
+\section{Resultados}
+
+\subsection{O detector original n\~ao pode ser usado na ISPT}
+Em \num{1500} janelas de ru\'ido sorteadas de um dia calmo com os canais saud\'aveis (14 de julho de 2014), o detector original deu probabilidade de P acima de 0,8 em 44,7\% das janelas (acima de 0,5 em 60,9\%; m\'edia de 0,59). Os dois detectores retreinados deram 0\% nas mesmas janelas. % fonte: fontes/ruido_detector_original_dia195.txt
+Em torno dos 26 eventos do IG-EPN de julho a dezembro, o detector original passou de 0,99 em todos. % fonte: results/prob_eventos_jul_dez_ART.txt (26 de 26 com max P >= 0.99)
+Ele ``encontra'' todos os eventos apenas porque dispara em quase todo lugar; o retreinamento com ru\'ido local \'e, portanto, necess\'ario.
+
+\subsection{Teste aleat\'orio 90/10}
+A Tabela~\ref{tab:test} e a Fig.~\ref{fig:confusion}(a,b) resumem o teste com dados separados. Nenhuma janela de ru\'ido foi classificada como P ou S por nenhum dos detectores, e apenas 2 (3C) e 5 (NZ) de \num{16155} janelas de terremoto foram classificadas como ru\'ido. Lido sozinho, esse teste sugere dois detectores quase perfeitos.
+
+\begin{table}[t]
+  \centering
+  \caption{Teste aleat\'orio 90/10 (janelas de 10~s). Terremotos separados por evento, ru\'ido separado por janela.}
+  \label{tab:test}
+  % fonte: results/metricas_artigo.txt sec. 1; results/treino_DET_log.txt e treino_DET_NZ_log.txt (matrizes)
+  \begin{tabular}{lrr}
+    \toprule
+    & 3C & NZ \\
+    \midrule
+    Janelas de ru\'ido no teste & \num{90000} & \num{90000} \\
+    Ru\'ido classificado como P ou S & 0 & 0 \\
+    Janelas de terremoto no teste & \num{16155} & \num{16155} \\
+    Terremoto classificado como ru\'ido & 2 & 5 \\
+    Acur\'acia em terremotos (\%) & \num{99.988} & \num{99.969} \\
+    Acur\'acia geral (\%) & \num{99.998} & \num{99.995} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.72\textwidth]{fig_confusion.png}
+  \caption{Matrizes de confus\~ao. (a, b) Teste aleat\'orio 90/10, janela a janela, tr\^es classes. (c, d) Valida\c{c}\~ao em 13 dias inteiros, evento a evento (limiar 0,80); os verdadeiros negativos n\~ao s\~ao contados porque s\~ao cerca de 1,1 milh\~ao de janelas. R\'otulos da figura em ingl\^es. Script: \texttt{paper/scripts/fig\_confusao\_en.py}.}
+  \label{fig:confusion}
+\end{figure*}
+
+\subsection{Valida\c{c}\~ao em dias inteiros}
+Nos 13 dias independentes o quadro muda (Tabela~\ref{tab:events} e Fig.~\ref{fig:confusion}(c,d)). O detector 3C disparou em 2 dos 9 eventos do cat\'alogo e em nenhum dos 5 eventos registrados com o HHE congelado. O detector NZ disparou em 5 de 9 eventos: 3 de 5 com o HHE congelado e 2 de 4 com o HHE saud\'avel, e em todos os 3 eventos a menos de 100~km (contra 1 de 3 do 3C). % fonte: results/taxas_deteccao.txt; fontes/numeros_extra.txt sec. 2
+Os dois detectores perderam os eventos al\'em de 100~km, exceto um; dois dos eventos perdidos s\~ao profundos (49 e 63~km). % fonte: RELATORIO Tabela 1
+
+\begin{table}[t]
+  \centering
+  \caption{Eventos do IG-EPN a menos de 200~km nos 13 dias de valida\c{c}\~ao, e a probabilidade m\'edia de P no disparo (limiar 0,80; ``n\~ao'' significa sem disparo).}
+  \label{tab:events}
+  % fonte: RELATORIO_treino_validacao_ISPT2014.md Tabela 1; results/avaliacao_validacao/eventos_catalogo.csv
+  \setlength{\tabcolsep}{3.2pt}
+  \begin{tabular}{lcrrcll}
+    \toprule
+    Origem (UTC) & M & Dist. & Prof. & HHE & 3C & NZ \\
+     & & (km) & (km) & & & \\
+    \midrule
+    2014-01-02 08:42 & 3,9 & 148 & 8 & cong. & n\~ao & 0,95 \\
+    2014-01-05 16:29 & 3,7 & 184 & 63 & cong. & n\~ao & n\~ao \\
+    2014-06-13 18:10 & 4,6 & 14 & 3 & cong. & n\~ao & 1,00 \\
+    2014-06-13 19:16 & 3,8 & 11 & 7 & cong. & n\~ao & 0,98 \\
+    2014-07-02 16:10 & 3,6 & 151 & 9 & cong. & n\~ao & n\~ao \\
+    2014-07-18 12:08 & 4,1 & 108 & 6 & saud. & n\~ao & n\~ao \\
+    2014-08-01 10:05 & 3,9 & 112 & 13 & saud. & 0,84 & 0,87 \\
+    2014-09-05 05:38 & 3,6 & 104 & 49 & saud. & n\~ao & n\~ao \\
+    2014-09-05 20:50 & 3,9 & 64 & 10 & saud. & 0,99 & 0,87 \\
+    \midrule
+    Detectados & & & & & 2/9 & 5/9 \\
+    \bottomrule
+  \end{tabular}
+  \\[2pt]{\footnotesize cong. = congelado; saud. = saud\'avel.}
+\end{table}
+
+A Fig.~\ref{fig:prob164} mostra a probabilidade de P em 13 de junho, depois que o HHE congelou \`as 15:03. Para o M4,6 a 14~km, o detector 3C chegou a 0,78 numa \'unica janela (m\'edia de 3 janelas 0,67, abaixo do limiar), e a 0,37 para o M3,8 a 11~km; o detector NZ chegou a 1,00 nos dois. % fonte: fontes/numeros_extra.txt sec. 1
+Nos dias com o canal saud\'avel os dois detectores tiveram desempenho semelhante (2 de 4 eventos cada).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig_prob_day164.png}
+  \caption{Probabilidade de P em 13 de junho de 2014 para os detectores 3C e NZ (passo de 1~s). Linha vermelha tracejada: limiar de disparo 0,80. Linhas pontilhadas: eventos do IG-EPN. Linha laranja tra\c{c}o-ponto: falha do HHE \`as 15:03 (Fig.~\ref{fig:glitch}a), depois da qual o HHE fica congelado. Os picos do NZ entre os dois eventos do cat\'alogo incluem r\'eplicas do M4,6 (18:40 e 18:45). R\'otulos da figura em ingl\^es. Script: \texttt{paper/scripts/fig\_prob\_dia164\_en.py}.}
+  \label{fig:prob164}
+\end{figure}
+
+\subsection{Alarmes falsos e taxa de disparo}
+Fora dos 9 eventos do cat\'alogo, os 13 dias somam \num{1121641} janelas (Tabela~\ref{tab:fp}). Os dois detectores classificaram mais de 99,98\% delas como ru\'ido. O detector 3C disparou 3 vezes fora do cat\'alogo (0,23 por dia) e o NZ 5 vezes (0,38 por dia). Apenas um desses disparos \'e alarme falso: a falha do HHE de 13 de junho \`as 15:03:26 (Fig.~\ref{fig:glitch}a), comum aos dois detectores. Os demais mostram fases P e S claras nas formas de onda e s\~ao terremotos locais menores que o limiar do cat\'alogo (por exemplo, 14 de julho \`as 23:46:56, S$-$P de cerca de 2,3~s, magnitude E3WS 3,0). % fonte: RELATORIO sec. 4.3 e 4.5
+A probabilidade m\'edia de P no ru\'ido foi de 0,00002 (3C) e 0,00004 (NZ). % fonte: results/metricas_artigo.txt sec. 2
+
+\begin{table}[t]
+  \centering
+  \caption{Falsos positivos e taxa de disparo nos 13 dias de valida\c{c}\~ao (limiar 0,80).}
+  \label{tab:fp}
+  % fonte: results/taxas_deteccao.txt; RELATORIO sec. 4.5 Tabela 3
+  \begin{tabular}{lrr}
+    \toprule
+    & 3C & NZ \\
+    \midrule
+    Janelas fora dos eventos do cat\'alogo & \multicolumn{2}{c}{\num{1121641}} \\
+    Ru\'ido classificado como ru\'ido (\%) & \num{99.998} & \num{99.989} \\
+    Janelas com P $\geq$ 0,80 & 10 & 19 \\
+    Disparos fora do cat\'alogo & 3 & 5 \\
+    \quad por dia & 0,23 & 0,38 \\
+    \quad alarmes falsos confirmados & 1 & 1 \\
+    Eventos do cat\'alogo detectados & 2/9 & 5/9 \\
+    \quad a menos de 100 km & 1/3 & 3/3 \\
+    \quad al\'em de 100 km & 1/6 & 2/6 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Marca\c{c}\~ao da onda P com um canal congelado}
+\label{sec:picker}
+Em rela\c{c}\~ao \`a marca\c{c}\~ao AIC, o tempo da P do E3WS ficou a at\'e 0,13~s nas 5 detec\c{c}\~oes do NZ com o HHE saud\'avel, mas de 0,64 a 1,74~s adiantado nas 5 detec\c{c}\~oes com o HHE congelado: os atributos indefinidos da componente leste distorcem a curva do \textit{picker}. Alimentar o \textit{picker} com uma c\'opia da componente norte no lugar da leste congelada trouxe as 10 marca\c{c}\~oes para at\'e 0,14~s da marca\c{c}\~ao AIC (Fig.~\ref{fig:picks}). Nas 10 detec\c{c}\~oes, o erro passou de uma m\'edia de $-0,56$~s (desvio padr\~ao 0,57~s, MAE 0,56~s) para $-0,07$~s (desvio padr\~ao 0,05~s, MAE 0,07~s). % fonte: results/metricas_artigo.txt sec. 3; RELATORIO sec. 6.1
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.78\textwidth]{fig_picks.png}
+  \caption{Quatro das 10 detec\c{c}\~oes do NZ (componente vertical, 1 a 15~Hz), alinhadas pela marca\c{c}\~ao AIC (cinza). Laranja tracejado: marca\c{c}\~ao do E3WS antes da corre\c{c}\~ao; azul: depois da corre\c{c}\~ao (c\'opia da componente norte no lugar da leste congelada). Os dois eventos de cima t\^em o HHE congelado; os dois de baixo t\^em o HHE saud\'avel e n\~ao mudam. R\'otulos da figura em ingl\^es. Fonte: \texttt{results/apresentacao\_picks\_en.png} (\texttt{scripts/figura\_picks\_apresentacao.py}).}
+  \label{fig:picks}
+\end{figure*}
+
+\subsection{Par\^ametros da fonte}
+Para os 5 eventos detectados pelo NZ, a magnitude estimada com 46~s de onda P diferiu da do cat\'alogo em $+0,09 \pm 0,13$ (MAE 0,14) e a dist\^ancia epicentral teve MAE de 14~km. % fonte: results/metricas_artigo.txt sec. 4
+Esses valores v\^em de execu\c{c}\~oes feitas antes da corre\c{c}\~ao do \textit{picker} e de apenas 5 eventos, portanto s\~ao indicativos.
+
+\subsection{Segundo semestre de 2014, com os canais saud\'aveis}
+Com os tr\^es canais saud\'aveis (9 de julho a 31 de dezembro), o detector 3C disparou em 14 dos 26 eventos do IG-EPN a menos de 200~km (9 de 13 a menos de 100~km, 5 de 13 al\'em), e a sua probabilidade de P passou de 0,80 em pelo menos uma janela em 19 deles. % fonte: fontes/numeros_extra.txt sec. 3 (results/fonte_eventos_jul_dez_3C.csv)
+As perdas mais not\'aveis s\~ao um M4,9 a 124~km com onda P emergente (probabilidade m\'axima de P de 0,002), um M4,3 a 58~km sem sinal vis\'ivel na ISPT (prov\'avel erro de tempo ou de localiza\c{c}\~ao no cat\'alogo) e um M3,5 a 42~km cuja probabilidade de P chegou a 0,99 em janelas isoladas sem satisfazer a regra de disparo de 3 janelas. % fonte: results/prob_eventos_jul_dez_3C.txt; DIARIO.md item 18
+Em 6 dias inteiros processados continuamente (\num{515335} janelas), o detector 3C fez 6 detec\c{c}\~oes: 4 eventos do cat\'alogo e 2 terremotos locais ausentes do cat\'alogo (S$-$P de cerca de 12 e 7~s), e nenhum alarme falso. % fonte: fontes/numeros_extra.txt sec. 4; DIARIO.md item 18

@@ -1,0 +1,27 @@
+% Discussao (traducao de sections/discussion.tex)
+\section{Discuss\~ao}
+
+\subsection{Um defeito de canal transformado em atributo}
+No conjunto de ru\'ido, toda janela com atributos leste indefinidos era ru\'ido, j\'a que \num{557944} das \num{1029441} janelas de ru\'ido tinham o HHE congelado, enquanto todas as janelas de terremoto do treino tinham as tr\^es componentes saud\'aveis. Um classificador pode ent\~ao separar as classes pelo estado do canal leste, e n\~ao pelo sinal s\'ismico. Esse \'e o padr\~ao conhecido como aprendizado por atalho \cite{geirhos2020shortcut}: um atributo correlacionado com o r\'otulo nos dados de treino, mas sem rela\c{c}\~ao causal com ele. As observa\c{c}\~oes concordam com essa interpreta\c{c}\~ao. O detector 3C perdeu os 5 eventos registrados com o HHE congelado, inclusive um M4,6 a 14~km cuja probabilidade de P chegou no m\'aximo a 0,78; comportou-se como o NZ quando o canal estava saud\'avel; e retirar os atributos leste (NZ) recuperou as detec\c{c}\~oes. N\~ao fizemos uma abla\c{c}\~ao direta (por exemplo, alimentar o detector 3C com uma c\'opia da componente norte), de modo que o atalho continua sendo a explica\c{c}\~ao mais prov\'avel, e n\~ao uma explica\c{c}\~ao demonstrada.
+
+\subsection{Por que o teste aleat\'orio n\~ao mostrou o problema}
+O teste aleat\'orio 90/10 deu mais de 99,9\% para os dois detectores porque reproduz as condi\c{c}\~oes do treino: as janelas de ru\'ido separadas v\^em dos mesmos dias das janelas de treino, se sobrep\~oem a elas por v\'arios segundos e compartilham o mesmo defeito de canal; e nenhum terremoto separado tem canal congelado. O atalho \'e, portanto, recompensado, e n\~ao penalizado. S\'o a valida\c{c}\~ao em dias inteiros independentes, com terremotos reais registrados sob o defeito, o revelou. Para qualquer transfer\^encia de um detector de esta\c{c}\~ao \'unica, recomendamos (i) dividir o ru\'ido por dia, e n\~ao por janela, (ii) validar em dias cont\'inuos nunca usados no treino e (iii) relatar os resultados separadamente para cada estado do instrumento.
+
+\subsection{Recomenda\c{c}\~oes pr\'aticas}
+Antes de montar o conjunto de ru\'ido de uma nova esta\c{c}\~ao, deve-se verificar a integridade de cada canal ao longo de todo o per\'iodo. Se um canal falha por longos intervalos, h\'a duas op\c{c}\~oes: treinar sem ele, como fizemos com o NZ, ao custo de perder o azimute reverso (que depende das componentes horizontais), ou garantir que o defeito tamb\'em apare\c{c}a em exemplos de terremoto, por exemplo simulando uma componente congelada em parte das janelas de terremoto. O \textit{picker} tamb\'em \'e afetado, mas uma c\'opia de uma componente horizontal saud\'avel basta para recuperar marca\c{c}\~oes precisas.
+
+\subsection{Sensibilidade a terremotos pequenos}
+Os dois detectores s\~ao sens\'iveis a terremotos de cerca de M3 ou maiores, mas n\~ao a microssismos. No dia calmo de 14 de julho, um disparador de m\'edia de curto prazo sobre m\'edia de longo prazo (STA/LTA) disparou \num{1592} vezes; o maior evento (13,8~$\mu$m/s na componente vertical) recebeu probabilidade de P de 0,998 (3C) e 0,999 (NZ), enquanto 12 eventos menores (0,2 a 0,7~$\mu$m/s) receberam no m\'aximo 0,08 (3C) e 0,005 (NZ). % fonte: RELATORIO sec. 6.2
+Duas causas s\~ao prov\'aveis: o conjunto de terremotos do treino cont\'em apenas eventos de M $\geq 3$, e a m\'ascara de ru\'ido deixa terremotos pequenos dentro do ru\'ido, de modo que o detector os aprende como ru\'ido. Isso importa para o nosso objetivo de longo prazo, relacionar a sismicidade perto da ISPT ao deslizamento lento, que depende dos eventos pequenos.
+
+\subsection{Limita\c{c}\~oes}
+\label{sec:limitations}
+\begin{itemize}
+  \item \textit{Amostra pequena.} A valida\c{c}\~ao principal tem 9 eventos do cat\'alogo, em 13 dias, numa esta\c{c}\~ao, num ano; o teste do segundo semestre acrescenta 26 eventos. Relatamos contagens, e n\~ao intervalos de confian\c{c}a, e diferen\c{c}as como 2/9 contra 5/9 devem ser lidas com isso em mente.
+  \item \textit{Cat\'alogo incompleto.} O cat\'alogo de refer\^encia cont\'em apenas eventos de M $\geq 3,5$; a taxa de detec\c{c}\~ao medida aqui vale s\'o para esses eventos, e a completude real na ISPT \'e desconhecida.
+  \item \textit{Corre\c{c}\~ao do picker feita depois.} As execu\c{c}\~oes de valida\c{c}\~ao das Tabelas~\ref{tab:events} e \ref{tab:fp} foram feitas antes da corre\c{c}\~ao do \textit{picker}; o erro corrigido vem de um teste separado nas 10 detec\c{c}\~oes do NZ, e os par\^ametros da fonte do primeiro semestre ainda carregam as marca\c{c}\~oes adiantadas.
+  \item \textit{Teste por janela otimista.} As janelas de ru\'ido do teste 90/10 v\^em dos mesmos dias das janelas de treino.
+  \item \textit{Crit\'erio de detec\c{c}\~ao.} Um evento conta como detectado por uma janela de tempo em torno da chegada esperada da P, e n\~ao por associa\c{c}\~ao completa de fases.
+  \item \textit{Detec\c{c}\~oes fora do cat\'alogo.} As detec\c{c}\~oes fora do cat\'alogo foram classificadas como terremoto ou alarme falso por inspe\c{c}\~ao visual das formas de onda, por um \'unico analista.
+  \item \textit{Microssismos.} Os detectores n\~ao detectam eventos abaixo de cerca de M3.
+\end{itemize}

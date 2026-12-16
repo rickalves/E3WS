@@ -15,13 +15,21 @@ Artigo curto (6 páginas, IEEE conference, inglês) para a disciplina de Metodol
 | `abstract_egu2027.md` | resumo para a EGU 2027 (rascunho para os coautores) |
 | `comprovante/` | onde salvar o PDF do comprovante de submissão |
 | `main.pdf` | PDF compilado |
+| `main_pt.tex`, `sections_pt/*.tex` | versão em **português**, para validação pelo Prof. Carlos Alexandre. Mesmo conteúdo e números da versão em inglês; as figuras continuam com rótulos em inglês (dito nas legendas) |
+| `main_pt.pdf` | PDF da versão em português (7 p.) |
+
+**Atenção:** a versão oficial é a em inglês. Qualquer mudança de texto ou número feita numa versão deve ser repetida na outra.
 
 ## Como compilar
 
-A partir desta pasta (MiKTeX já instalado):
+A partir desta pasta (MiKTeX já instalado). O `latexmk` precisa de Perl; se o Perl não estiver no PATH, use a sequência manual:
 ```
 latexmk -pdf main.tex
+latexmk -pdf main_pt.tex
+# ou, sem Perl:
+pdflatex main_pt.tex; bibtex main_pt; pdflatex main_pt.tex; pdflatex main_pt.tex
 ```
+Feche o PDF no visualizador antes de compilar (se ele estiver aberto, o LaTeX não consegue gravar o arquivo).
 
 ## Como refazer as figuras e os números extras
 
@@ -44,7 +52,7 @@ A Fig. 4 é `results/apresentacao_picks_en.png`, copiada para `figures/fig_picks
 
 ## TODO (antes de entregar / submeter)
 
-- [x] Afiliações preenchidas a partir do ORCID (dez/2026): Pablo Lara, Los Alamos National Laboratory (EES-17), ORCID 0000-0003-3357-6471; Prof. Carlos Alexandre, Engenharia de Computação, UFC campus Sobral, ORCID 0000-0002-9933-9930.
+- [x] Afiliações preenchidas a partir do ORCID (dez/2026): Pablo Lara, Los Alamos National Laboratory (EES-17), ORCID 0000-0003-3357-6471; Prof. Carlos Alexandre, UFC campus Fortaleza (informado pelo Henrique; o ORCID ainda mostra Sobral), ORCID 0000-0002-9933-9930.
 - [ ] Confirmar com os coautores a ordem dos autores e se o Pablo quer usar LANL (atual) ou Géoazur (onde fez a tese).
 - [ ] Incluir o ORCID do Henrique, se houver.
 - [ ] Confirmar se o repositório `rickalves/E3WS` é público e de onde vieram os dados da ISPT (IRIS ou IG-EPN), na seção "Data and Code Availability".
