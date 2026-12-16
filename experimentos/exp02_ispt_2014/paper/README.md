@@ -18,6 +18,8 @@ Artigo curto (6 páginas, IEEE conference, inglês) para a disciplina de Metodol
 | `main_pt.tex`, `sections_pt/*.tex` | versão em **português**, para validação pelo Prof. Carlos Alexandre. Mesmo conteúdo e números da versão em inglês; as figuras continuam com rótulos em inglês (dito nas legendas) |
 | `main_pt.pdf` | PDF da versão em português (7 p.) |
 
+| `brjg/` | versão para o **Brazilian Journal of Geophysics** (SBGf): `main_brjg.tex` (manuscrito anônimo) e `author_information.tex` (documento suplementar com os autores). Ver a seção "Versão BrJG" abaixo |
+
 **Atenção:** a versão oficial é a em inglês. Qualquer mudança de texto ou número feita numa versão deve ser repetida na outra.
 
 ## Como compilar
@@ -49,6 +51,29 @@ A Fig. 4 é `results/apresentacao_picks_en.png`, copiada para `figures/fig_picks
 3. **Taxa de amostragem:** os dados brutos da ISPT são de 125 Hz; as funções do E3WS reamostram para 100 Hz.
 4. **Cópia do N:** vale só para o picker; os modelos de fonte continuam recebendo o HHE congelado.
 5. **Interpretação:** o "atalho" (shortcut learning) é tratado no texto como a explicação mais provável, não como fato provado, porque não houve teste de ablação.
+
+## Versão BrJG (Brazilian Journal of Geophysics)
+
+Regras tiradas das *Instructions to Authors* da SBGf (PDF `RBGf-Instructions.pdf`) e do modelo oficial no Overleaf ("BrJG – Brazilian Journal of Geophysics Template", classe `BrJG_submit`), conferidos em 16/12/2026:
+
+- **Revisão duplo-cega:** o manuscrito não tem nomes, afiliações, e-mails, agradecimentos nem o link do repositório (está "withheld for double-blind review"). Os dados dos autores vão em `author_information.pdf`, enviado como *supplementary document*.
+- **Área temática** antes do resumo: escolhida a 11 (Machine Learning). A alternativa seria a 2 (Solid Earth Geophysics, sismologia).
+- **Formato:** uma coluna, espaçamento 1,5, Arial 11, margens de 2 cm (direita 1,5 cm), seções sem número em caixa alta, título curto no cabeçalho. Reproduzido com a classe `article`, porque a classe `BrJG_submit` só existe dentro do Overleaf. As instruções aceitam DOC ou PDF "baseado no modelo".
+- **Resumo** com 221 palavras (as instruções pedem cerca de 200; o modelo, cerca de 300), sem citações. **Palavras-chave:** 5, sem repetir palavras do título.
+- **Citações autor-data** (Lara et al., 2023) e referências em ordem alfabética no formato dos exemplos da revista, com DOI. A bibliografia está escrita à mão em `main_brjg.tex` (não usa bibtex); os dados são os mesmos de `refs.bib`, conferidos na Crossref e no HAL.
+- **Seções finais exigidas:** Data and Materials Availability, Author Contributions (formato "1st Author: ...") e Conflicts of Interest. Os agradecimentos só entram na versão aceita.
+- As seções em `brjg/sections/` são cópias adaptadas de `sections/`. **Qualquer mudança de conteúdo deve ser repetida nas três versões** (IEEE em inglês, português e BrJG).
+
+Compilar (a partir de `paper/brjg/`): `pdflatex main_brjg.tex` duas vezes e `pdflatex author_information.tex`.
+
+Pendências específicas do BrJG:
+- [ ] Confirmar com os coautores o texto de Author Contributions (está em vermelho) e a declaração de ausência de conflito de interesse.
+- [ ] Preencher em `author_information.tex`: endereço postal completo e telefone dos três autores, nome completo do Prof. Carlos Alexandre e a afiliação do Pablo.
+- [ ] Escolher, com os orientadores, **pelo menos 4 revisores sugeridos** (nome, instituição e e-mail), que a submissão online exige.
+- [ ] A revista pede para priorizar referências dos últimos 5 anos; hoje só 2 das 7 são de 2023 ou depois. Vale acrescentar trabalhos recentes de detecção com AM (por exemplo, sobre transferência entre estações), conferidos no Zotero.
+- [ ] Figuras: as instruções dizem para não pôr legendas dentro das figuras. Os títulos de painel (por exemplo "(a) 3C (E, N, Z): 90/10 window test") talvez precisem virar só "(a)", com a descrição passando para a legenda.
+- [ ] Mandar os arquivos originais das figuras, a 300 dpi (já estão a 300 dpi em `figures/`).
+- [ ] Na versão final (depois de aceito), trocar a frase do repositório pelo link real e incluir os agradecimentos.
 
 ## TODO (antes de entregar / submeter)
 

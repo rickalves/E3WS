@@ -1,0 +1,36 @@
+% Versao BrJG: copia adaptada de ../../sections/method.tex (citacoes autor-data, uma coluna, secoes sem numero).
+\section{Methodology}
+
+\subsection{Features and Preprocessing}
+We kept the E3WS processing unchanged \citep{lara2023e3ws}: records are resampled to 100~Hz, the instrument response is removed with the station metadata (output in acceleration), and the traces are band-pass filtered between 1 and 7~Hz. Each 10~s window gives 140 features computed in the temporal, spectral and cepstral domains: 45 per component plus 5 that combine components. % fonte: functions/pb_utils_v16.py (resample 100 Hz, remove_response ACC); RELATORIO sec. 3.1 e 3.2
+In continuous operation the window moves in steps of 1~s.
+
+\subsection{Training Sets}
+\textit{Earthquakes.} We used the official earthquake feature set distributed with E3WS (M $\geq 3$): 167{,}525 windows from 21{,}778 earthquakes, of which 70{,}193 are labelled P and 97{,}332 are labelled S. % fonte: results/treino_DET_log.txt (linha "Terremotos")
+None of these records comes from ISPT.
+
+\textit{Noise.} We drew 24 days of 2014 (two per month, at random), of which 13 have the HHE channel frozen. Days were excluded if they contained IG-EPN events within 300~km, teleseisms of M $\geq 6.5$, or incomplete data. Earthquakes inside the chosen days were masked with a recursive STA/LTA trigger on the vertical component (1 to 7~Hz, 60~s/240~s, on 2.8, off 0.5, $\pm 60$~s around each trigger), as in the E3WS noise tools; the mask removed only 0.5\% of the windows. % fonte: RELATORIO sec. 3.1; GUIA.md D3 e D5 (mascara do Pablo)
+The result was 1{,}029{,}441 usable noise windows (step of 2~s), 557{,}944 of them with the east component frozen; 900{,}000 were drawn for training, as in the original configuration. % fonte: results/treino_DET_log.txt; scripts/treinar_DET.py (N_RUIDO = 900000)
+
+\subsection{Detectors}
+Both detectors are a standardization step followed by an XGBoost classifier \citep{chen2016xgboost} with three classes (noise, P, S), 6{,}000 trees of depth 4 and learning rate 0.05; the other hyperparameters are those of E3WS. % fonte: scripts/treinar_DET.py linhas 64 a 69
+\begin{itemize}
+  \item \textbf{3C} uses the 140 features of the three components (training time 22.8~min);
+  \item \textbf{NZ} uses only the 90 features of the north and vertical components (11.1~min).
+\end{itemize}
+Training ran on a laptop GPU (NVIDIA RTX 3050). % fonte: results/treino_DET_log.txt e treino_DET_NZ_log.txt (tempo total); RELATORIO sec. 3.2
+We also evaluated the detector distributed with E3WS, trained with the noise of station SLRZ in Peru, without any retraining (``original detector'').
+
+\subsection{Trigger, Picker and Source Estimation}
+The trigger follows the real-time script of E3WS: an event is declared when the mean P probability of the last 3 windows reaches 0.80, and the trigger is re-armed when the mean noise probability of the last 5 windows reaches 0.99. % fonte: scripts/e3ws_dia.py (docstring, passo 4)
+The P arrival is the maximum of the E3WS picker curve over the last 8~s of the triggering window. Magnitude and distance are estimated with the E3WS source models from a window that starts 7~s before the P pick and ends 46~s after it (features computed between 1 and 45~Hz). % fonte: scripts/e3ws_dia.py, funcao caracterizar
+When HHE is frozen, we pass a copy of the north component in place of the east one to the picker only (see \textit{P Picking with a Frozen Channel} in the Results); the source models still receive the frozen channel.
+
+\subsection{Evaluation Protocol}
+We evaluated the detectors at three levels of increasing realism:
+\begin{enumerate}
+  \item \textit{Random 90/10 test.} 10\% of the earthquakes (split by event) and 10\% of the noise windows (90{,}000, split by window) were held out. Because noise windows of the same days appear in training and test, this test is optimistic for noise.
+  \item \textit{Whole-day validation.} 13 days that were not used in training, processed continuously with a step of 1~s: 6 quiet days (3 with HHE frozen) and 7 days with IG-EPN events within 200~km, for a total of 9 events. An event counts as detected when the E3WS P time falls between the origin time minus 5~s and the origin time plus $d/5.5 + 15$~s, where $d$ is the epicentral distance in km. % fonte: RELATORIO sec. 4.2
+  \item \textit{Second half of 2014.} With the three channels healthy, we ran the 3C detector around the 26 IG-EPN events within 200~km between 9 July and 31 December, and continuously on 6 whole days. % fonte: DIARIO.md item 18; fontes/numeros_extra.txt sec. 3 e 4
+\end{enumerate}
+E3WS P times were compared with an independent Akaike information criterion (AIC) pick \citep{maeda1985aic} on the vertical component filtered between 1 and 15~Hz. Every detection outside the catalog was inspected on the waveforms.

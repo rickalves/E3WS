@@ -1,0 +1,120 @@
+% Versao para submissao ao Brazilian Journal of Geophysics (BrJG, SBGf).
+% Segue as "Instructions to Authors" (PDF da SBGf) e o modelo oficial do Overleaf (BrJG_submit), reproduzidos aqui com a classe article:
+%   uma coluna, espacamento 1,5, Arial 11, margens 2 cm (direita 1,5 cm), secoes sem numero, citacao autor-data,
+%   referencias em ordem alfabetica (Chicago 17a ed., formato dos exemplos da revista), area tematica antes do resumo.
+% Revisao DUPLO-CEGA: este arquivo NAO pode ter nomes, afiliacoes, e-mails, agradecimentos nem link que identifique os autores.
+%   Os dados dos autores ficam em author_information.tex (documento suplementar).
+% Mesmo conteudo e numeros da versao IEEE (../main.tex); as secoes estao em sections/ (copias adaptadas).
+% Compilar (a partir de paper/brjg/): pdflatex main_brjg; pdflatex main_brjg   (bibliografia manual, sem bibtex)
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{uarial}                       % fonte Arial, como pede a revista
+\renewcommand{\familydefault}{\sfdefault} % texto todo em Arial
+\renewcommand{\ttdefault}{lmtt}          % fonte monoespacada vetorial (evita fonte bitmap)
+\usepackage[top=2cm,bottom=2cm,left=2cm,right=1.5cm]{geometry}
+\usepackage{setspace}\onehalfspacing      % espacamento 1,5
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[round,authoryear]{natbib}     % citacao autor-data: Lara et al. (2023); (Lara et al., 2023)
+\setcitestyle{aysep={,}}
+\usepackage[labelsep=colon,font=small]{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\sisetup{group-separator={,}, group-minimum-digits=4}
+\graphicspath{{../figures/}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+% Secoes sem numero: principais em negrito e caixa alta; subsecoes em negrito; sub-subsecoes em negrito italico
+\setcounter{secnumdepth}{0}
+\titleformat{\section}{\normalfont\bfseries}{}{0pt}{\MakeUppercase}
+\titleformat{\subsection}{\normalfont\bfseries}{}{0pt}{}
+\titleformat{\subsubsection}{\normalfont\bfseries\itshape}{}{0pt}{}
+\titlespacing*{\section}{0pt}{18pt}{6pt}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+
+% Cabecalho com o titulo curto (running title) e rodape com o nome da revista, como no modelo
+\newcommand{\shorttitle}{E3WS at a station with a failed channel}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\thepage\quad\MakeUppercase{\shorttitle}}
+\fancyfoot[R]{\small Braz. J. Geophys.}
+\renewcommand{\headrulewidth}{0pt}
+
+\begin{document}
+
+\thispagestyle{empty}
+\begin{center}
+{\small Brazilian Journal of Geophysics\\Brazilian Geophysical Society}\\[18pt]
+{\large\bfseries E3WS AT A STATION WITH A FAILED HORIZONTAL CHANNEL:\\ISLA DE LA PLATA, ECUADOR}\\[8pt]
+{\small Running title: \shorttitle}
+\end{center}
+
+\noindent\textbf{Thematic area:} 11. Machine Learning (applications in Geophysics).
+
+\vspace{6pt}
+% Resumo: cerca de 200 palavras nas instrucoes (300 no modelo do Overleaf), sem referencias, figuras ou tabelas
+\noindent\textbf{ABSTRACT.} Single-station machine-learning systems for earthquake early warning, such as E3WS, need a detector retrained with the noise of each new station. We report what happened when we transferred E3WS to station ISPT (Isla de la Plata, Ecuador) for 2014, a year in which the east component was frozen for the first six months. The original detector, trained for another station, labelled 44.7\% of noise windows at ISPT as P waves. % fonte: ../fontes/ruido_detector_original_dia195.txt
+Retrained with local noise and all three components (3C), the detector scored above 99.99\% on a random 90/10 window test, yet triggered on only 2 of 9 catalog events in 13 independent whole days, and on none of the 5 events recorded while the east component was frozen. % fonte: results/metricas_artigo.txt; results/taxas_deteccao.txt; ../fontes/numeros_extra.txt
+A detector using only the north and vertical components (NZ) triggered on 5 of 9 events, including all 3 within 100~km, with one false alarm in 13 days caused by an instrument glitch. Replacing the frozen channel by a copy of the north channel reduced the P-pick error of the picker from 0.56~s to 0.07~s (n = 10). % fonte: results/metricas_artigo.txt sec. 3
+We interpret the 3C failure as shortcut learning from a channel defect correlated with the noise label. The sample is small, but the lesson is general: validate transferred detectors on whole independent days and check channel integrity before building the noise set.
+
+\vspace{4pt}
+% Palavras-chave: 3 a 5, sem repetir palavras do titulo, minusculas salvo nomes proprios
+\noindent\textbf{Keywords:} earthquake early warning; machine learning; shortcut learning; XGBoost; seismic detection
+
+\input{sections/introduction}
+\input{sections/data}
+\input{sections/method}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+% Agradecimentos: pelo modelo da revista, so entram na versao publicada (nao na submissao, que e cega).
+
+\section{Data and Materials Availability}
+% Origem conferida: a rede EC nao tem DOI no registro da FDSN e a ISPT nao esta nos centros FDSN publicos (dez/2026).
+Station ISPT belongs to the Ecuador Seismic Network (FDSN network code EC), operated by the Instituto Geof\'isico of the Escuela Polit\'ecnica Nacional (IG-EPN). Its waveforms are not distributed through public FDSN data centres; the 2014 records used here are available from IG-EPN upon request. The reference catalog is the IG-EPN seismic catalog of Ecuador \citep{igepn_catalog}. The earthquake feature set and the E3WS models are distributed with E3WS \citep{lara2023e3ws}. All scripts used in this study (training, continuous processing, evaluation and figures), the logs and the intermediate results are kept in a public version-controlled repository; its address is withheld here for the double-blind review and will be given in the final version.
+
+\section{Author Contributions}
+% Rascunho: confirmar com os coautores antes de submeter
+1st Author: data processing, training and validation of the detectors, analysis of the results, figures and writing of the original draft. 2nd Author: development of E3WS and of its noise-selection tools, guidance on the methodology and revision of the manuscript. 3rd Author: supervision, discussion of the results and revision of the manuscript. \todo{confirm with the co-authors}
+
+\section{Conflicts of Interest}
+The authors declare no conflict of interest.
+
+% Referencias: ordem alfabetica, sem numero, formato dos exemplos da revista; dados conferidos na Crossref/HAL (ver ../refs.bib)
+\begin{thebibliography}{}
+\setlength{\itemsep}{2pt}
+\small
+
+\bibitem[Chen and Guestrin(2016)]{chen2016xgboost}
+Chen, T., and C. Guestrin, 2016, XGBoost: A scalable tree boosting system: Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, 785--794, doi: 10.1145/2939672.2939785.
+
+\bibitem[Espinoza Lara(2024)]{lara2024thesis}
+Espinoza Lara, P., 2024, Detection of seismic signals by artificial intelligence: PhD Thesis, Universit\'e C\^ote d'Azur, France. HAL Id: tel-05006186.
+
+\bibitem[Geirhos et~al.(2020)]{geirhos2020shortcut}
+Geirhos, R., J.-H. Jacobsen, C. Michaelis, R. Zemel, W. Brendel, M. Bethge, and F. A. Wichmann, 2020, Shortcut learning in deep neural networks: Nature Machine Intelligence, 2, 11, 665--673, doi: 10.1038/s42256-020-00257-z.
+
+\bibitem[IG-EPN(2023)]{igepn_catalog}
+IG-EPN (Instituto Geof\'isico, Escuela Polit\'ecnica Nacional), 2023, Cat\'alogo S\'ismico Instrumental del Ecuador, events with magnitude 3.5 or larger, 2012 to September 2023: file generated on 5 October 2023, \url{https://www.igepn.edu.ec/}.
+
+\bibitem[Lara et~al.(2023)]{lara2023e3ws}
+Lara, P., Q. Bletery, J.-P. Ampuero, A. Inza, and H. Tavera, 2023, Earthquake early warning starting from 3~s of records on a single station with machine learning: Journal of Geophysical Research: Solid Earth, 128, 11, e2023JB026575, doi: 10.1029/2023JB026575.
+
+\bibitem[Maeda(1985)]{maeda1985aic}
+Maeda, N., 1985, A method for reading and checking phase time in auto-processing system of seismic wave data: Zisin (Journal of the Seismological Society of Japan, 2nd ser.), 38, 3, 365--379, doi: 10.4294/zisin1948.38.3\_365.
+
+\bibitem[Vall\'ee et~al.(2013)]{vallee2013sse}
+Vall\'ee, M., J.-M. Nocquet, J. Battaglia, Y. Font, M. Segovia, M. R\'egnier, P. Mothes, P. Jarrin, D. Cisneros, S. Vaca, H. Yepes, X. Martin, N. B\'ethoux, and M. Chlieh, 2013, Intense interface seismicity triggered by a shallow slow slip event in the Central Ecuador subduction zone: Journal of Geophysical Research: Solid Earth, 118, 6, 2965--2981, doi: 10.1002/jgrb.50216.
+
+\end{thebibliography}
+
+\end{document}
