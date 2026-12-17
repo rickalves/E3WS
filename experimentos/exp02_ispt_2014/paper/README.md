@@ -97,6 +97,7 @@ Mudança de plano em 17/12/2026: o Pablo e o Prof. Carlos Alexandre acharam melh
 - diagramas em TikZ: estrutura da pesquisa P1 → P2 → P3 (Fig. 1), fluxograma (Fig. 3), janelas deslizantes (Fig. 4), janela → atributos → árvores → probabilidades (Fig. 5), regra de disparo e rearme (Fig. 6, curvas **ilustrativas**, assim indicado na legenda), aprendizado por atalho (Fig. 10) e os três níveis de avaliação (Fig. 11). Os diagramas só repetem números já citados no texto;
 - Seção 4 organizada por blocos do fluxograma (1 e 2 pré-processamento, 3 janelas, 4 atributos, 5 detector, 6 gatilho, 7 e 8 marcador e fonte); pseudocódigo em português;
 - as figuras PNG continuam com rótulos em inglês (as legendas avisam e traduzem os termos).
+- sem as seções de uso de IA e de financiamento/conflitos (retiradas a pedido do Henrique em 17/12/2026, nas versões PT e EN da professora).
 
 A carta (17/12/2026, segunda versão) é endereçada à Profa. Vanessa Siqueira de Castro Teixeira, aponta a versão em português como principal (com a em inglês em anexo) e não oferece nova apresentação nem outra forma de entrega, porque o prazo final é o próprio dia 17/12/2026.
 
