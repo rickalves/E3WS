@@ -20,6 +20,7 @@ Artigo curto (6 páginas, IEEE conference, inglês) para a disciplina de Metodol
 | `brjg/` | versão para o **Brazilian Journal of Geophysics** (SBGf): `main_brjg.tex` (manuscrito anônimo) e `author_information.tex` (documento suplementar com os autores). Ver a seção "Versão BrJG" abaixo |
 | `jseismology/` | versão para o **Journal of Seismology** (Springer), guardada como reserva: `main_jseis.tex` (arquivo único no modelo Springer Nature) e `main_jseis.pdf` (9 p.). Ver a seção "Versão Journal of Seismology" abaixo |
 | `seismica/` | versão para a **Seismica**, revista escolhida em 16/12/2026: `main_seismica.tex` (modelo oficial de submissão), `main_seismica.pdf` (11 p.) e `comments_to_editor.txt`. Ver a seção "Versão Seismica" abaixo |
+| `professora/` | **versão entregue à professora de Metodologia II em 17/12/2026** (não submetida, por decisão dos orientadores): `artigo_professora.pdf` (15 p.) e `justificativa_nao_submissao.pdf` (1 p.). Ver a seção "Versão para a professora" abaixo |
 
 **Atenção:** a versão oficial é a em inglês. Qualquer mudança de texto ou número feita numa versão deve ser repetida na outra.
 
@@ -75,6 +76,22 @@ Pendências específicas do BrJG:
 - [ ] Figuras: as instruções dizem para não pôr legendas dentro das figuras. Os títulos de painel (por exemplo "(a) 3C (E, N, Z): 90/10 window test") talvez precisem virar só "(a)", com a descrição passando para a legenda.
 - [ ] Mandar os arquivos originais das figuras, a 300 dpi (já estão a 300 dpi em `figures/`).
 - [ ] Na versão final (depois de aceito), trocar a frase do repositório pelo link real e incluir os agradecimentos.
+
+## Versão para a professora (17/12/2026) — artigo não submetido
+
+Mudança de plano em 17/12/2026: o Pablo e o Prof. Carlos Alexandre acharam melhor **não submeter agora**, para não gastar o trabalho numa versão parcial, e entregar à professora o artigo da versão Journal of Seismology, detalhando o algoritmo e mostrando o objetivo do artigo final. As versões Seismica e J. Seismology ficam guardadas.
+
+`professora/artigo_professora.tex` (base: `jseismology/main_jseis.tex`, mesmos números e mesmas fontes nos comentarios `% fonte:`):
+- uma coluna, no modelo Springer Nature (`sn-jnl`), para caberem o fluxograma e o pseudocódigo;
+- **Seção 2, Research objective:** objetivo geral (catálogo da ISPT × slow slip por GNSS), três perguntas de pesquisa (RQ1 transferência e validação; RQ2 completude em relação ao catálogo; RQ3 sismicidade × SSE) e o escopo deste manuscrito;
+- **Seção 4, The E3WS algorithm:** fluxograma em TikZ (Fig. 2), pré-processamento e atributos, detector, gatilho, picker e modelos de fonte, e o Algoritmo 1 (processamento de um dia contínuo, conferido com `scripts/e3ws_dia.py`);
+- **Seção 5, Methodology:** os passos da adaptação à ISPT (Algoritmo 2: inventário, dias de ruído, máscara, atributos, treino, três níveis de teste);
+- **Seção 8, Research plan towards the final article:** os próximos passos do `RESUMO_alinhamento_2026-12-09.md` (tabela evento a evento dos 53 eventos, retreino com sismos da ISPT, separação por dia e ablação, regra de gatilho, catálogo completo do IG-EPN, cluster, comparação com GNSS);
+- sem *Article Highlights* nem declarações de submissão; dados e código citam o Zenodo (DOI de conceito 10.5281/zenodo.25301618, em `refs_professora.bib`).
+
+`professora/justificativa_nao_submissao.tex`: carta em português à professora, explicando o que foi feito (manuscrito pronto para três revistas, dados no Zenodo), por que não foi submetido (primeira etapa de um trabalho maior; amostra pequena e passos já planejados; preservar a submissão para a versão final) e o que é entregue.
+
+Compilar (a partir de `paper/professora/`): `pdflatex artigo_professora; bibtex artigo_professora; pdflatex artigo_professora; pdflatex artigo_professora` e `pdflatex justificativa_nao_submissao`.
 
 ## Versão Seismica — revista escolhida em 16/12/2026
 

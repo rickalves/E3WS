@@ -1,0 +1,413 @@
+% Versao de trabalho para a professora de Metodologia da Pesquisa II (entrega de 17/12/2026).
+% Decisao dos orientadores (Prof. Carlos Alexandre e Pablo Lara): NAO submeter agora; entregar o artigo montado na versao
+% Journal of Seismology, detalhando o algoritmo, os passos e o objetivo de pesquisa que vai orientar o artigo final.
+% Base: ../jseismology/main_jseis.tex (mesmos numeros e as mesmas fontes, indicadas nos comentarios "% fonte:").
+% Mudancas em relacao a versao J. Seismology:
+%   - uma coluna (mais legivel com os quadros de algoritmo);
+%   - nova secao 2 "Research objective" (objetivo geral, perguntas de pesquisa, escopo deste manuscrito);
+%   - nova secao 4 "The E3WS algorithm" (fluxograma, pre-processamento, detector, gatilho, picker e fonte, com pseudocodigo);
+%   - Metodologia reescrita como passos numerados da adaptacao a ISPT (Algoritmo 2);
+%   - nova secao 8 "Research plan towards the final article";
+%   - sem "Article Highlights" e sem declaracoes de submissao; dados e codigo citam o registro Zenodo.
+% Compilar (a partir de paper/professora/): pdflatex artigo_professora; bibtex artigo_professora; pdflatex artigo_professora; pdflatex artigo_professora
+\documentclass[pdflatex,sn-basic]{sn-jnl}
+
+\usepackage{lmodern}  % fontes vetoriais (evita fonte bitmap Type 3 no PDF)
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\sisetup{group-separator={,}, group-minimum-digits=4}
+\graphicspath{{./}{../figures/}}
+
+\raggedbottom
+
+\begin{document}
+
+\title[Transferring E3WS to station ISPT]{Transferring the E3WS Single-Station Earthquake Detector to Station ISPT (Isla de la Plata, Ecuador): Algorithm, Validation and Research Plan}
+
+\author*[1]{\fnm{Henrique Alves} \sur{Raulino}}\email{henrique.raulino@alu.ufc.br}
+
+\author[2]{\fnm{Pablo} \sur{Lara}}\email{pablo.elara@ieee.org}
+
+\author[1]{\fnm{Carlos Alexandre R.} \sur{Fernandes}}\email{alexandrefernandes@ufc.br}
+
+\affil*[1]{\orgdiv{Graduate Program in Electrical and Computer Engineering (PPGEEC)}, \orgname{Federal University of Cear\'a (UFC)}, \orgaddress{\city{Fortaleza}, \state{CE}, \country{Brazil}}}
+
+\affil[2]{\orgdiv{Earth and Environmental Sciences Division (EES-17)}, \orgname{Los Alamos National Laboratory}, \orgaddress{\city{Los Alamos}, \state{NM}, \country{USA}}}
+
+% Resumo reescrito para a versao de trabalho: objetivo, algoritmo, resultados e plano
+\abstract{Station ISPT, on Isla de la Plata, lies above the area of recurrent slow slip events of the central Ecuador subduction zone. Our research objective is to build a catalog of the earthquakes recorded at ISPT with E3WS, a single-station machine-learning system, and to compare its time evolution with geodetic slow slip. This manuscript covers the first stage: transferring the E3WS detector to ISPT for 2014, a year in which the east component was frozen for six months. We describe the algorithm step by step (preprocessing, 140 features per 10~s window, a three-class XGBoost detector, a trigger rule, a P picker and source models) and the procedure used to retrain the detector with local noise. The original detector labelled 44.7\% of local noise windows as P waves. % fonte: ../fontes/ruido_detector_original_dia195.txt
+A detector retrained with the three components scored above 99.99\% on a random window test, but triggered on only 2 of 9 catalog events in 13 independent days and on none recorded while the east channel was frozen; a detector using only the north and vertical components triggered on 5 of 9, including all 3 within 100~km. % fonte: results/metricas_artigo.txt; results/taxas_deteccao.txt
+Replacing the frozen channel by a copy of the north channel reduced the P-pick error from 0.56~s to 0.07~s. % fonte: results/metricas_artigo.txt sec. 3
+We interpret the failure as shortcut learning from the channel defect, and we present the plan that leads from this validated detector to the final study of seismicity and slow slip.}
+
+\keywords{earthquake detection, machine learning, XGBoost, shortcut learning, slow slip, Ecuador}
+
+\maketitle
+
+% Aviso de status: o documento e uma versao de trabalho, nao submetida (ver a justificativa que acompanha a entrega)
+\noindent\textit{Status of this document: working manuscript prepared for internal review. Following the advice of the supervisors, it has not been submitted to a journal; it will become part of the final article described in Section~\ref{sec:plan}.}
+
+\section{Introduction}
+
+Earthquake early warning (EEW) systems that work with a single station are attractive where station density is low: they need no network association and can issue a first estimate a few seconds after the P-wave arrival. E3WS (Ensemble Earthquake Early Warning System) is one such system \citep{lara2023e3ws}. It is a set of machine-learning (ML) models, based on gradient-boosted trees (XGBoost; \citealt{chen2016xgboost}), that detect an earthquake, pick the P-wave and estimate magnitude, distance, depth and back azimuth from as little as 3~s of P-wave recorded at one station. In its original study, E3WS reached 99.9\% success in separating earthquakes from noise and a P-pick mean absolute error (MAE) of 0.14~s \citep{lara2023e3ws}. % fonte: abstract de Lara et al. (2023), PDF conferido
+
+Because it works on continuous records of one station, E3WS can also be used offline to build a catalog of the earthquakes recorded at that station, including events that a regional network does not report. \citet[Section~4.3]{lara2024thesis} used it in this way in a multi-year analysis of Ecuadorian seismicity, at a station farther from the slow slip area. Station ISPT, on Isla de la Plata, off the coast of central Ecuador, lies directly above the area of recurrent slow slip events (SSE) of the Ecuadorian subduction zone, which are accompanied by intense interface seismicity \citep{vallee2013sse}. It is therefore a natural place to study how seismicity and slow slip are related.
+
+The picker and source models of E3WS are general, but the detector must be retrained for each station with its own noise, because noise is site specific \citep{lara2023e3ws}. This step is short in the original description, and it hides practical choices: which days of noise to use, how to remove earthquakes from them, which components to keep, and how to check that the new detector works. At ISPT the choice was harder, because in 2014 the east component (HHE) was frozen for six months, so the transfer of E3WS also became a test of how an ML detector reacts to a failed channel.
+
+The paper is organized as follows. Section~\ref{sec:objective} states the research objective and the scope of this manuscript. Section~\ref{sec:data} presents the station and the data. Section~\ref{sec:e3ws} describes the E3WS algorithm in detail, and Section~\ref{sec:method} the steps we followed to adapt it to ISPT and to evaluate it. Sections~\ref{sec:results} and~\ref{sec:discussion} present and discuss the results, Section~\ref{sec:plan} describes the research plan that leads to the final article, and Section~\ref{sec:conclusion} concludes.
+
+\section{Research objective}
+\label{sec:objective}
+
+\textit{General objective.} To build, with E3WS, a catalog of the earthquakes recorded at station ISPT, as complete as possible down to small magnitudes, and to compare its evolution in time with the slow slip events of the central Ecuador subduction zone measured by GNSS.
+
+\textit{Research questions.}
+\begin{enumerate}
+  \item[RQ1] Can the E3WS detector be transferred to ISPT, and how should a transferred detector be validated so that its performance on continuous data is known? (This manuscript.)
+  \item[RQ2] Which fraction of the earthquakes of the regional catalog can the detector find at ISPT, and how far below the catalog threshold can it go? (Partly answered here; main subject of the next stage.)
+  \item[RQ3] Does the seismicity detected at ISPT, in 2014 and in other years, increase during slow slip events, as observed by \citet{vallee2013sse}? (Final article.)
+\end{enumerate}
+
+\textit{Scope of this manuscript.} We answer RQ1 for 2014 and give a first, partial answer to RQ2. The contributions are:
+\begin{enumerate}
+  \item a step-by-step description of the E3WS algorithm and of the retraining procedure for a new station;
+  \item a documented transfer of the E3WS detector to ISPT, with the evidence that the original detector cannot be used without retraining;
+  \item a case of shortcut learning \citep{geirhos2020shortcut} caused by an instrument defect, which a standard random window test does not reveal and a whole-day validation does;
+  \item a simple mitigation (a detector without the failed channel, and a picker fed with a copy of a healthy channel), with its measured gains and its limits.
+\end{enumerate}
+
+\section{Station and data}
+\label{sec:data}
+
+\subsection{Station ISPT and the frozen east channel}
+We used the continuous records of 2014 of channels HHE, HHN and HHZ of station EC.ISPT (Isla de la Plata, Ecuador; $1.262^\circ$S, $81.075^\circ$W), recorded at a native sampling rate of 125~Hz (station metadata, both 2014 epochs). % fonte: pz/pb_ISPT.xml (SampleRate 125.0 nas epocas 2012-02-23 e 2014-07-08 de HH?); cabecalho dos miniSEED (sampling_rate = 125.0); scripts/e3ws_dia.py (STA_LAT, STA_LON)
+From 1 January to 8 July 2014 the HHE channel was frozen at $-8{,}382{,}254$ counts, close to the 24-bit limit, with occasional spikes; short intervals of normal operation occur within this period. % fonte: RELATORIO_treino_validacao_ISPT2014.md sec. 2; results/canais_mortos_2014.csv
+From 9 July to 31 December all three channels are healthy. Figure~\ref{fig:glitch} shows the instant when the channel freezes again on 13 June 2014 and, for comparison, an M4.6 earthquake 3~hours later, when HHE is already frozen.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig_glitch.png}
+  \caption{Station ISPT on 13 June 2014. (a) At 15:03 UTC the HHE channel jumps to its frozen value and a short pulse appears on HHN and HHZ; this glitch is the only confirmed false alarm in the validation. (b) M4.6 earthquake at 14~km (IG-EPN) at 18:10 UTC, with HHE frozen. HHE in raw counts; HHN and HHZ band-pass filtered between 1 and 20~Hz.}
+  \label{fig:glitch}
+\end{figure}
+
+\subsection{Reference catalog}
+The reference is the IG-EPN catalog of Ecuador \citep{igepn_catalog}. The copy available to us contains only tectonic events with magnitude 3.5 or larger; within 200~km of ISPT it lists 53 events in 2014, 24 of them within 100~km. % fonte: cabecalho do catalogo; scripts/catalogo_regiao.py -> results/catalogo_igepn_2014-01-01_2015-01-01_200km.csv (53 linhas; 24 com dist_km <= 100)
+The international ISC bulletin lists only 13 events in the same area and period, so the IG-EPN catalog is the most complete public reference, but it says nothing about earthquakes smaller than M3.5. % fonte: results/catalogo_isc_2014-01-01_2015-01-01_200km.csv
+Teleseisms of magnitude 6.5 or larger were taken from the USGS catalog only to exclude days from the noise set. % fonte: results/usgs_mundo_M6.5_2014.csv
+
+\section{The E3WS algorithm}
+\label{sec:e3ws}
+
+This section describes E3WS as we run it on continuous data; the models and the feature code are those of \citet{lara2023e3ws}, and only the detector is retrained (Section~\ref{sec:method}). Figure~\ref{fig:flow} gives an overview.
+
+% Fluxograma desenhado em TikZ: so etapas e parametros ja descritos no texto (nenhum numero novo)
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=4mm and 6mm,
+  box/.style={draw, rounded corners=2pt, align=center, font=\small, minimum height=9mm, text width=3.6cm, fill=gray!8},
+  sbox/.style={draw, rounded corners=2pt, align=center, font=\small, minimum height=9mm, text width=3.6cm, fill=blue!7},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+  \node[box] (rec) {Continuous record\\ HHE, HHN, HHZ (125 Hz)};
+  \node[box, below=of rec] (pre) {Preprocessing\\ 100 Hz, response removed,\\ 1 to 7 Hz};
+  \node[box, below=of pre] (win) {10 s windows,\\ step of 1 s};
+  \node[box, below=of win] (fv) {140 features per window\\ (45 per component + 5)};
+  \node[sbox, right=12mm of fv] (det) {\textbf{Detector}\\ XGBoost: P(noise), P(P), P(S)};
+  \node[box, above=of det] (trg) {\textbf{Trigger}\\ mean P(P) of last 3 windows $\geq$ 0.80};
+  \node[box, above=of trg] (pick) {\textbf{Picker}\\ last 8 s, P probability\\ every 0.1 s};
+  \node[box, above=of pick] (src) {\textbf{Source models}\\ M, distance, depth, BAZ\\ (3 s and 46 s of P)};
+  \node[box, right=12mm of src, text width=2.6cm] (out) {Event list\\ (time, M, distance)};
+  \node[draw, dashed, align=center, font=\footnotesize, text width=2.6cm, right=12mm of det] (re) {Retrained for each station: local noise + global earthquakes};
+  \draw[arr] (rec) -- (pre); \draw[arr] (pre) -- (win); \draw[arr] (win) -- (fv);
+  \draw[arr] (fv) -- (det); \draw[arr] (det) -- (trg); \draw[arr] (trg) -- (pick); \draw[arr] (pick) -- (src); \draw[arr] (src) -- (out);
+  \draw[arr, dashed] (re) -- (det);
+\end{tikzpicture}
+\caption{E3WS processing chain on continuous data. Blue: the only model retrained for a new station. Grey: steps and models used as distributed with E3WS.}
+\label{fig:flow}
+\end{figure}
+
+\subsection{Preprocessing and features}
+Records are resampled to 100~Hz, the instrument response is removed with the station metadata (output in acceleration), and the traces are band-pass filtered between 1 and 7~Hz. % fonte: functions/pb_utils_v16.py (resample 100 Hz, remove_response ACC); RELATORIO sec. 3.1 e 3.2
+The continuous record is cut into windows of 10~s that move in steps of 1~s, so one day gives 86{,}400 windows. % fonte: scripts/e3ws_dia.py (JANELA, PASSO = 10, 1; docstring passo 2)
+The models never see the waveform itself: each window is summarized by 140 features computed in the temporal, spectral and cepstral domains, 45 per component plus 5 that combine components \citep{lara2023e3ws}. % fonte: RELATORIO sec. 3.2; treino_DET/pb_index_SASPe_official_v16.csv (140 nomes)
+When a component is missing or frozen, its 45 features are undefined (NaN).
+
+\subsection{Detector}
+The detector is a standardization step followed by an XGBoost classifier \citep{chen2016xgboost} with three classes: noise, P and S. XGBoost builds an ensemble of small decision trees in sequence, each tree correcting the errors of the previous ones, and outputs a probability for each class. In the original training set, a P window holds 7~s before and 3~s after the P arrival, and an S window the same around the S arrival. % fonte: nome do arquivo atr_eq (DET_7.00tp3.00...PSlabel); CONCEITOS.md
+The earthquake windows come from a global data set, while the noise windows must come from the target station; this is why the detector is the only model that is retrained.
+
+\subsection{Trigger}
+The trigger follows the real-time script of E3WS (Algorithm~\ref{alg:run}): an event is declared when the mean P probability of the last 3 windows reaches a threshold, 0.80 here, and the trigger is re-armed when the mean noise probability of the last 5 windows reaches 0.99. % fonte: scripts/e3ws_dia.py (docstring, passo 4)
+The threshold sets the balance between missed events and false alarms: at one window per second, even a 0.01\% error rate on noise would give about 9 noise windows above the threshold per day. % fonte: 86400 x 0,0001 = 8,6 (CONCEITOS.md, falso alarme)
+
+\subsection{Picker and source estimation}
+After a trigger, the picker, also an XGBoost classifier, computes a P probability every 0.1~s over the last 8~s of the triggering window; the P arrival is placed at the maximum of this curve, with the offset used in the real-time script of E3WS. % fonte: scripts/e3ws_dia.py (JANELA_PICK, MOV_TIME, PTRAIN = 8, 0.1, 0.5; funcao caracterizar)
+Magnitude, epicentral distance, depth and back azimuth are then estimated by the source models from a window that starts 7~s before the P pick and contains 3~s of P wave (first estimate) or 46~s (final estimate), with features computed between 1 and 45~Hz. % fonte: scripts/e3ws_dia.py (TPS = (3, 46)); modelos 7tp3f45 (CONCEITOS.md)
+With a single station the back azimuth depends on the horizontal components and is the least reliable parameter.
+
+\begin{algorithm}[t]
+\caption{E3WS on one day of continuous data (as run in this work)}
+\label{alg:run}
+\begin{algorithmic}[1]
+\Require three-component day record; detector $D$; picker; source models; threshold $\theta = 0.80$
+\State preprocess the record (100 Hz, response removal, 1 to 7 Hz)
+\For{each 10 s window $w_k$, $k = 1, \dots, 86{,}400$ (step of 1 s)}
+  \State $\mathbf{x}_k \gets$ 140 features of $w_k$ \Comment{NZ detector: the 90 features of N and Z}
+  \State $(p^{\mathrm{noise}}_k, p^{P}_k, p^{S}_k) \gets D(\mathbf{x}_k)$
+\EndFor
+\State armed $\gets$ true
+\For{$k = 3, \dots, 86{,}400$}
+  \If{armed \textbf{and} $\frac{1}{3}\sum_{j=k-2}^{k} p^{P}_j \geq \theta$}
+    \State take the last 8 s of $w_k$; if HHE is frozen, use a copy of HHN \Comment{Sec.~\ref{sec:picker}}
+    \State $t_P \gets$ time of the maximum of the picker curve (step of 0.1 s)
+    \State estimate M, distance, depth, back azimuth with 3 s and 46 s of P after $t_P$
+    \State record the event; armed $\gets$ false
+  \ElsIf{\textbf{not} armed \textbf{and} $\frac{1}{5}\sum_{j=k-4}^{k} p^{\mathrm{noise}}_j \geq 0.99$}
+    \State armed $\gets$ true
+  \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\section{Methodology: adapting E3WS to ISPT}
+\label{sec:method}
+
+The adaptation followed the steps of Algorithm~\ref{alg:train}, detailed below. All steps are scripted, and the scripts, logs and intermediate results are archived \citep{raulino2026zenodo}.
+
+\begin{algorithm}[t]
+\caption{Retraining and validating the E3WS detector for a new station}
+\label{alg:train}
+\begin{algorithmic}[1]
+\State \textbf{Inventory}: check data coverage and the state of each channel over the whole period
+\State \textbf{Noise days}: draw days at random; exclude days with regional events, large teleseisms or gaps
+\State \textbf{Mask}: remove windows around STA/LTA triggers inside the chosen days
+\State \textbf{Features}: compute the features of the noise windows (step of 2 s)
+\State \textbf{Train}: noise windows of the station + global earthquake windows $\rightarrow$ XGBoost (noise, P, S)
+\State \textbf{Test 1}: random held-out windows (optimistic)
+\State \textbf{Test 2}: whole independent days, event by event, against the catalog
+\State \textbf{Test 3}: continuous runs in another period; inspect every detection outside the catalog
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Step 1: data inventory and channel state}
+Before building the noise set we measured, for each day of 2014, the data coverage and the state of each channel; this is how the frozen HHE period was found. % fonte: scripts/inventario_dados.py -> results/cobertura_dados_2014.csv; scripts/canais_mortos.py -> results/canais_mortos_2014.csv
+
+\subsection{Steps 2 to 4: noise set}
+We drew 24 days of 2014 (two per month, at random), of which 13 have the HHE channel frozen. Days were excluded if they contained IG-EPN events within 300~km, teleseisms of M $\geq 6.5$, or incomplete data. Earthquakes inside the chosen days were masked with a recursive STA/LTA trigger on the vertical component (1 to 7~Hz, 60~s/240~s, on 2.8, off 0.5, $\pm 60$~s around each trigger), as in the E3WS noise tools; the mask removed only 0.5\% of the windows. % fonte: RELATORIO sec. 3.1; GUIA.md D3 e D5 (mascara do Pablo)
+The result was 1{,}029{,}441 usable noise windows (step of 2~s), 557{,}944 of them with the east component frozen; 900{,}000 were drawn for training, as in the original configuration. % fonte: results/treino_DET_log.txt; scripts/treinar_DET.py (N_RUIDO = 900000)
+
+\subsection{Step 5: training two detectors}
+\textit{Earthquakes.} We used the official earthquake feature set distributed with E3WS (M $\geq 3$): 167{,}525 windows from 21{,}778 earthquakes, of which 70{,}193 are labelled P and 97{,}332 are labelled S. None of these records comes from ISPT. % fonte: results/treino_DET_log.txt (linha "Terremotos")
+
+\textit{Models.} Both detectors use 6{,}000 trees of depth 4 and learning rate 0.05; the other hyperparameters are those of E3WS. % fonte: scripts/treinar_DET.py linhas 64 a 69
+\begin{itemize}
+  \item \textbf{3C} uses the 140 features of the three components (training time 22.8~min);
+  \item \textbf{NZ} uses only the 90 features of the north and vertical components (11.1~min), so it does not depend on the failed channel.
+\end{itemize}
+Training ran on a laptop GPU (NVIDIA RTX 3050). % fonte: results/treino_DET_log.txt e treino_DET_NZ_log.txt (tempo total); RELATORIO sec. 3.2
+We also evaluated the detector distributed with E3WS, trained with the noise of station SLRZ in Peru, without any retraining (``original detector'').
+
+\subsection{Steps 6 to 8: evaluation at three levels}
+\begin{enumerate}
+  \item \textit{Random 90/10 test.} 10\% of the earthquakes (split by event) and 10\% of the noise windows (90{,}000, split by window) were held out. Because noise windows of the same days appear in training and test, this test is optimistic for noise.
+  \item \textit{Whole-day validation.} 13 days that were not used in training, processed continuously with Algorithm~\ref{alg:run}: 6 quiet days (3 with HHE frozen) and 7 days with IG-EPN events within 200~km, for a total of 9 events. An event counts as detected when the E3WS P time falls between the origin time minus 5~s and the origin time plus $d/5.5 + 15$~s, where $d$ is the epicentral distance in km. % fonte: RELATORIO sec. 4.2
+  \item \textit{Second half of 2014.} With the three channels healthy, we ran the 3C detector around the 26 IG-EPN events within 200~km between 9 July and 31 December, and continuously on 6 whole days. % fonte: DIARIO.md item 18; fontes/numeros_extra.txt sec. 3 e 4
+\end{enumerate}
+E3WS P times were compared with an independent Akaike information criterion (AIC) pick \citep{maeda1985aic} on the vertical component filtered between 1 and 15~Hz. Every detection outside the catalog was inspected on the waveforms.
+
+\subsection{Use of AI tools}
+A large language model, Claude Opus 5.5 (Anthropic), used through the Claude Code assistant, helped to write the analysis scripts, to trace the numbers of the manuscript back to the script outputs, to check the references and to draft the text. It did not produce or alter any data. The authors decided which experiments to run, reviewed the code and the text, and take full responsibility for the content.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{The original detector cannot be used at ISPT}
+On 1{,}500 random noise windows of a quiet day with healthy channels (14 July 2014), the original detector gave a P probability above 0.8 in 44.7\% of the windows (above 0.5 in 60.9\%; mean 0.59). Both retrained detectors gave 0\% on the same windows. % fonte: fontes/ruido_detector_original_dia195.txt
+Around the 26 IG-EPN events of July to December, the original detector exceeded 0.99 in all of them. % fonte: results/prob_eventos_jul_dez_ART.txt (26 de 26 com max P >= 0.99)
+It ``finds'' every event only because it fires almost everywhere, so retraining with local noise is necessary.
+
+\subsection{Random 90/10 test}
+Table~\ref{tab:test} and Figure~\ref{fig:confusion}(a,b) summarize the held-out test. No noise window was classified as P or S by either detector, and only 2 (3C) and 5 (NZ) of 16{,}155 earthquake windows were classified as noise. Read alone, this test suggests two almost perfect detectors.
+
+\begin{table}[t]
+  \centering
+  \caption{Random 90/10 test (windows of 10~s). Earthquakes held out by event, noise held out by window.}
+  \label{tab:test}
+  % fonte: results/metricas_artigo.txt sec. 1; results/treino_DET_log.txt e treino_DET_NZ_log.txt (matrizes)
+  \begin{tabular}{lrr}
+    \toprule
+    & 3C & NZ \\
+    \midrule
+    Noise windows in test & \num{90000} & \num{90000} \\
+    Noise classified as P or S & 0 & 0 \\
+    Earthquake windows in test & \num{16155} & \num{16155} \\
+    Earthquake classified as noise & 2 & 5 \\
+    Earthquake accuracy (\%) & 99.988 & 99.969 \\
+    Overall accuracy (\%) & 99.998 & 99.995 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.72\textwidth]{fig_confusion.png}
+  \caption{Confusion matrices. (a, b) Random 90/10 test, window by window, three classes. (c, d) Validation on 13 whole days, event by event (threshold 0.80); true negatives are not counted because they are about 1.1 million windows.}
+  \label{fig:confusion}
+\end{figure}
+
+\subsection{Whole-day validation}
+On the 13 independent days the picture changes (Table~\ref{tab:events} and Fig.~\ref{fig:confusion}(c,d)). The 3C detector triggered on 2 of the 9 catalog events and on none of the 5 events recorded with HHE frozen. The NZ detector triggered on 5 of 9 events: 3 of 5 with HHE frozen and 2 of 4 with HHE healthy, and on all 3 events within 100~km (against 1 of 3 for 3C). % fonte: results/taxas_deteccao.txt; fontes/numeros_extra.txt sec. 2
+Both detectors missed the events beyond 100~km except one; two of the missed events are deep (49 and 63~km). % fonte: RELATORIO Tabela 1
+
+\begin{table}[t]
+  \centering
+  \caption{IG-EPN events within 200~km on the 13 validation days, and the mean P probability at trigger (threshold 0.80; ``no'' means no trigger).}
+  \label{tab:events}
+  % fonte: RELATORIO_treino_validacao_ISPT2014.md Tabela 1; results/avaliacao_validacao/eventos_catalogo.csv
+  \begin{tabular}{lcrrcll}
+    \toprule
+    Origin (UTC) & M & Dist. (km) & Depth (km) & HHE & 3C & NZ \\
+    \midrule
+    2014-01-02 08:42 & 3.9 & 148 & 8 & frozen & no & 0.95 \\
+    2014-01-05 16:29 & 3.7 & 184 & 63 & frozen & no & no \\
+    2014-06-13 18:10 & 4.6 & 14 & 3 & frozen & no & 1.00 \\
+    2014-06-13 19:16 & 3.8 & 11 & 7 & frozen & no & 0.98 \\
+    2014-07-02 16:10 & 3.6 & 151 & 9 & frozen & no & no \\
+    2014-07-18 12:08 & 4.1 & 108 & 6 & healthy & no & no \\
+    2014-08-01 10:05 & 3.9 & 112 & 13 & healthy & 0.84 & 0.87 \\
+    2014-09-05 05:38 & 3.6 & 104 & 49 & healthy & no & no \\
+    2014-09-05 20:50 & 3.9 & 64 & 10 & healthy & 0.99 & 0.87 \\
+    \midrule
+    Detected & & & & & 2/9 & 5/9 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Figure~\ref{fig:prob164} shows the P probability on 13 June, after HHE froze at 15:03. For the M4.6 at 14~km the 3C detector reached 0.78 in a single window (mean of 3 windows 0.67, below the threshold), and 0.37 for the M3.8 at 11~km; the NZ detector reached 1.00 for both. % fonte: fontes/numeros_extra.txt sec. 1
+On healthy days the two detectors performed alike (2 of 4 events each).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.8\textwidth]{fig_prob_day164.png}
+  \caption{P probability on 13 June 2014 for the 3C and NZ detectors (step of 1~s). Dashed red line: trigger threshold 0.80. Dotted lines: IG-EPN events. Dash-dotted orange line: HHE glitch at 15:03 (Fig.~\ref{fig:glitch}a), after which HHE stays frozen. The NZ peaks between the two catalog events include aftershocks of the M4.6 (18:40 and 18:45).}
+  \label{fig:prob164}
+\end{figure}
+
+\subsection{False alarms and trigger rate}
+Outside the 9 catalog events the 13 days contain 1{,}121{,}641 windows (Table~\ref{tab:fp}). Both detectors classified more than 99.98\% of them as noise. The 3C detector triggered 3 times outside the catalog (0.23 per day) and the NZ detector 5 times (0.38 per day). Only one of these triggers is a false alarm: the HHE glitch of 13 June at 15:03:26 (Fig.~\ref{fig:glitch}a), common to both detectors. The others show clear P and S phases on the waveforms and are local earthquakes smaller than the catalog threshold (for example, 14 July 23:46:56, S$-$P about 2.3~s, E3WS magnitude 3.0). % fonte: RELATORIO sec. 4.3 e 4.5
+The mean P probability on noise was 0.00002 (3C) and 0.00004 (NZ). % fonte: results/metricas_artigo.txt sec. 2
+
+\begin{table}[t]
+  \centering
+  \caption{False positives and trigger rate on the 13 validation days (threshold 0.80).}
+  \label{tab:fp}
+  % fonte: results/taxas_deteccao.txt; RELATORIO sec. 4.5 Tabela 3
+  \begin{tabular}{lrr}
+    \toprule
+    & 3C & NZ \\
+    \midrule
+    Windows outside catalog events & \multicolumn{2}{c}{\num{1121641}} \\
+    Noise classified as noise (\%) & 99.998 & 99.989 \\
+    Windows with P $\geq$ 0.80 & 10 & 19 \\
+    Triggers outside the catalog & 3 & 5 \\
+    \quad per day & 0.23 & 0.38 \\
+    \quad confirmed false alarms & 1 & 1 \\
+    Catalog events detected & 2/9 & 5/9 \\
+    \quad within 100 km & 1/3 & 3/3 \\
+    \quad beyond 100 km & 1/6 & 2/6 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{P picking with a frozen channel}
+\label{sec:picker}
+Against the AIC pick, the E3WS P time was within 0.13~s on the 5 NZ detections with HHE healthy, but 0.64 to 1.74~s early on the 5 detections with HHE frozen: the undefined east features distort the picker curve. Feeding the picker with a copy of the north component in place of the frozen east one brought all 10 picks within 0.14~s of the AIC pick (Fig.~\ref{fig:picks}). Over the 10 detections, the error went from a mean of $-0.56$~s (standard deviation 0.57~s, MAE 0.56~s) to $-0.07$~s (standard deviation 0.05~s, MAE 0.07~s). % fonte: results/metricas_artigo.txt sec. 3; RELATORIO sec. 6.1
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.78\textwidth]{fig_picks.png}
+  \caption{Four of the 10 NZ detections (vertical component, 1 to 15~Hz), aligned on the AIC pick (grey). Dashed orange: E3WS pick before the fix; blue: after the fix (copy of the north component in place of the frozen east one). The two upper events have HHE frozen; the two lower events have HHE healthy and are unchanged.}
+  \label{fig:picks}
+\end{figure}
+
+\subsection{Source parameters}
+For the 5 events detected by NZ, the magnitude estimated with 46~s of P wave differed from the catalog by $+0.09 \pm 0.13$ (MAE 0.14) and the epicentral distance by a MAE of 14~km. % fonte: results/metricas_artigo.txt sec. 4
+These values come from runs made before the picker fix and from only 5 events, so they are indicative.
+
+\subsection{Second half of 2014, with healthy channels}
+With the three channels healthy (9 July to 31 December), the 3C detector triggered on 14 of the 26 IG-EPN events within 200~km (9 of 13 within 100~km, 5 of 13 beyond), and its P probability exceeded 0.80 in at least one window for 19 of them. % fonte: fontes/numeros_extra.txt sec. 3 (results/fonte_eventos_jul_dez_3C.csv)
+Notable misses are an M4.9 at 124~km with an emergent P wave (maximum P probability 0.002), an M4.3 at 58~km with no visible signal at ISPT (a probable catalog error in time or location), and an M3.5 at 42~km whose P probability reached 0.99 in single windows without satisfying the 3-window trigger rule. % fonte: results/prob_eventos_jul_dez_3C.txt; DIARIO.md item 18
+On 6 whole days processed continuously (\num{515335} windows), the 3C detector produced 6 detections: 4 catalog events and 2 local earthquakes absent from the catalog (S$-$P of about 12 and 7~s), and no false alarm. % fonte: fontes/numeros_extra.txt sec. 4; DIARIO.md item 18
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{A channel defect turned into a feature}
+In the noise set, every window with undefined east features was noise, since 557{,}944 of the 1{,}029{,}441 noise windows had HHE frozen, while every earthquake window of the training set had three healthy components. A classifier can then separate the classes by the state of the east channel instead of by the seismic signal. This is the pattern known as shortcut learning \citep{geirhos2020shortcut}: a feature that is correlated with the label in the training data, but not causally related to it. The observations agree with this interpretation. The 3C detector missed all 5 events recorded with HHE frozen, even an M4.6 at 14~km whose P probability peaked at 0.78; it behaved like NZ when the channel was healthy; and removing the east features (NZ) restored the detections. We did not run a direct ablation (for instance, feeding the 3C detector with a copy of the north component), so the shortcut remains the most likely explanation rather than a demonstrated one.
+
+\subsection{Why the random test did not show it}
+The random 90/10 test gave above 99.9\% for both detectors because it reproduces the conditions of training: the held-out noise windows come from the same days as the training windows, overlap them by several seconds, and share the same channel defect; and no held-out earthquake has a frozen channel. The shortcut is therefore rewarded, not penalized. Only the validation on whole independent days, with real earthquakes recorded under the defect, exposed it. For any transfer of a single-station detector, we recommend (i) splitting noise by day, not by window, (ii) validating on continuous days that were never used in training, and (iii) reporting results separately for each state of the instrument.
+
+\subsection{Practical recommendations}
+Before building the noise set of a new station, the integrity of each channel should be checked over the whole period (Step~1 of Algorithm~\ref{alg:train}). If a channel fails for long intervals, two options are possible: train without it, as done here with NZ, at the cost of losing the back azimuth (which depends on the horizontal components), or make sure that the defect also appears in earthquake examples, for example by simulating a frozen component in part of the earthquake windows. The picker is affected too, but a copy of a healthy horizontal component is enough to recover accurate picks.
+
+\subsection{Sensitivity to small earthquakes}
+Both detectors are sensitive to earthquakes of about M3 and larger, but not to micro-earthquakes. On the quiet day of 14 July, a short-term/long-term average trigger fired 1{,}592 times; the largest event (13.8~$\mu$m/s on the vertical component) received a P probability of 0.998 (3C) and 0.999 (NZ), while 12 smaller ones (0.2 to 0.7~$\mu$m/s) received at most 0.08 (3C) and 0.005 (NZ). % fonte: RELATORIO sec. 6.2
+Two causes are likely: the earthquake training set contains only events of M $\geq 3$, and the noise mask leaves small earthquakes inside the noise, so the detector learns them as noise. This is the main obstacle to RQ2 and RQ3, which depend on small events.
+
+\subsection{Limitations}
+\label{sec:limitations}
+\begin{itemize}
+  \item \textit{Small sample.} The main validation has 9 catalog events, on 13 days, at one station, in one year; the second-half test adds 26 events. We report counts, not confidence intervals, and differences such as 2/9 versus 5/9 must be read with this in mind.
+  \item \textit{Incomplete catalog.} The reference catalog contains only events of M $\geq 3.5$, so the recall measured here concerns these events only, and the true completeness at ISPT is unknown.
+  \item \textit{Picker fix applied afterwards.} The validation runs of Tables~\ref{tab:events} and~\ref{tab:fp} were made before the picker fix; the corrected error comes from a separate test on the 10 NZ detections, and the source parameters of the first half still carry the early picks.
+  \item \textit{Optimistic window test.} Noise windows of the 90/10 test come from the same days as the training windows.
+  \item \textit{Detection criterion.} An event counts as detected by a time window around the expected P arrival, not by full phase association.
+  \item \textit{Uncatalogued detections.} Detections outside the catalog were classified as earthquakes or false alarms by visual inspection of the waveforms, by one analyst.
+  \item \textit{Micro-earthquakes.} The detectors do not detect events below about M3.
+\end{itemize}
+
+\section{Research plan towards the final article}
+\label{sec:plan}
+
+The results above answer RQ1, but they are not yet enough for RQ2 and RQ3: the detector still misses part of the catalog events and does not see micro-earthquakes. For this reason, and on the advice of the supervisors, this manuscript was not submitted on its own; it will form the methods and validation part of a single, more complete article. The next steps, agreed in December 2026 with the supervisors and with collaborators at G\'eoazur (France), are:
+\begin{enumerate}
+  \item \textit{Event-by-event table.} For each of the 53 IG-EPN events of 2014 within 200~km, record whether it was detected, the reason for each miss, the distance and the magnitude. This table is the baseline for all later changes.
+  \item \textit{Retraining with ISPT earthquakes.} Add to the training set earthquakes recorded at ISPT itself, labelled with the catalog and with manually checked P picks, and smaller events, to reduce the dependence on the global M $\geq 3$ set.
+  \item \textit{Corrected validation.} Split noise by day in the held-out test, and run the ablation test of the 3C detector (copy of the north component) to confirm or reject the shortcut interpretation.
+  \item \textit{Trigger rule.} Revise the 3-window rule, which missed a clear M3.5 at 42~km.
+  \item \textit{Complete catalog.} Request from IG-EPN the catalog without the magnitude cut and the ISPT picks, so that recall can be measured for small events.
+  \item \textit{Short-term target.} Detect all catalog events of 2014 at ISPT; then process 2014 and the other years of ISPT on a computing cluster, since one day takes about 45~min on a laptop. % fonte: results/jul_dez_3C_log.txt (~45 min por dia)
+  \item \textit{Final analysis (RQ3).} Compare the time series of detected earthquakes (rates and swarms) with the slow slip history of the region derived from GNSS, following the approach of \citet[Section~4.3]{lara2024thesis}.
+\end{enumerate}
+The final article is expected to present the validated detector (this manuscript), the ISPT catalog obtained with it, and its relation to slow slip.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Transferring E3WS to station ISPT required retraining the detector: the original model fires on almost half of the local noise. Retraining with all three components produced a detector that looked almost perfect in a random window test but missed every event recorded while the east channel was frozen, most likely because it learned the channel defect as a sign of noise. A detector without the east component removed the problem, with one false alarm (an instrument glitch) in 13 days, and a copy of the north component restored the accuracy of the picker. For 2014 at ISPT we therefore use the NZ detector while HHE is frozen and the 3C detector afterwards. The algorithm and the procedure described here are the basis of the next stage of the research, whose goal is a catalog of ISPT seismicity complete enough to be compared with slow slip.
+
+\backmatter
+
+\bmhead{Data and code availability}
+Station ISPT belongs to the Ecuador Seismic Network (FDSN network code EC), operated by the Instituto Geof\'isico of the Escuela Polit\'ecnica Nacional (IG-EPN); its waveforms are not distributed through public FDSN data centres and are available from IG-EPN upon request. The reference catalog is the IG-EPN seismic catalog of Ecuador \citep{igepn_catalog}. The scripts, logs, detection results, retrained detectors, noise features and the sources of every figure are archived on Zenodo \citep{raulino2026zenodo}; the working repository is \url{https://github.com/rickalves/E3WS} (branch \texttt{experimentos}).
+
+\bmhead{Funding}
+No funding was received for conducting this study.
+
+\bmhead{Competing interests}
+The authors have no relevant financial or non-financial interests to disclose.
+
+\bibliography{refs_professora}
+
+\end{document}
