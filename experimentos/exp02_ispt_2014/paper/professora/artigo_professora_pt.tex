@@ -1,0 +1,603 @@
+% Versao em PORTUGUES do artigo para a professora de Metodologia da Pesquisa II (Profa. Vanessa Siqueira de Castro Teixeira),
+% entrega de 17/12/2026. Pedido do Henrique: texto mais explicativo e intuitivo, com diagramas visuais.
+% Base: artigo_professora.tex (versao em ingles), que por sua vez segue ../jseismology/main_jseis.tex.
+% Os numeros sao os mesmos da versao em ingles; as fontes estao nos comentarios "% fonte:".
+% Os diagramas em TikZ sao esquematicos: so repetem etapas, parametros e numeros ja descritos no texto;
+% a curva da Figura do gatilho e ilustrativa (marcada como tal na legenda), nao e dado medido.
+% Convencao numerica brasileira: virgula decimal e ponto de milhar.
+% Compilar (a partir de paper/professora/):
+%   pdflatex artigo_professora_pt; bibtex artigo_professora_pt; pdflatex artigo_professora_pt; pdflatex artigo_professora_pt
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}          % fontes vetoriais (evita fonte bitmap Type 3 no PDF)
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[round]{natbib}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc,shapes.geometric}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{./}{../figures/}}
+
+\setlength{\parskip}{3pt}
+\raggedbottom
+
+% Pseudocodigo em portugues
+\floatname{algorithm}{Algoritmo}
+\algrenewcommand\algorithmicrequire{\textbf{Entrada:}}
+\algrenewcommand\algorithmicfor{\textbf{para}}
+\algrenewcommand\algorithmicdo{\textbf{faça}}
+\algrenewcommand\algorithmicif{\textbf{se}}
+\algrenewcommand\algorithmicthen{\textbf{então}}
+\algrenewcommand\algorithmicelse{\textbf{senão}}
+\algrenewcommand\algorithmicend{\textbf{fim}}
+\algrenewtext{EndFor}{\textbf{fim para}}
+\algrenewtext{EndIf}{\textbf{fim se}}
+\algrenewtext{ElsIf}[1]{\textbf{senão se} #1 \textbf{então}}
+
+% Caixa de destaque para os quadros de conceitos e de "ideia intuitiva"
+\newcommand{\quadro}[2]{%
+  \par\medskip\noindent
+  \fcolorbox{gray!60}{gray!6}{\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+  \textbf{#1}\par\smallskip #2\end{minipage}}\par\medskip}
+
+% Estilos comuns dos diagramas
+\tikzset{
+  caixa/.style={draw, rounded corners=2pt, align=center, font=\small, minimum height=9mm, fill=gray!8},
+  caixaazul/.style={draw, rounded corners=2pt, align=center, font=\small, minimum height=9mm, fill=blue!8},
+  caixaverde/.style={draw, rounded corners=2pt, align=center, font=\small, minimum height=9mm, fill=green!8},
+  caixavermelha/.style={draw, rounded corners=2pt, align=center, font=\small, minimum height=9mm, fill=red!8},
+  seta/.style={-{Stealth[length=2mm]}, thick}
+}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Transferência do detector de terremotos E3WS para a estação ISPT (Isla de la Plata, Equador): algoritmo, validação e plano de pesquisa\par}
+\bigskip
+{\large Henrique Alves Raulino$^{1}$, Pablo Lara$^{2}$, Carlos Alexandre R. Fernandes$^{1}$\par}
+\medskip
+{\small
+$^{1}$Programa de Pós-Graduação em Engenharia Elétrica e de Computação (PPGEEC),\\ Universidade Federal do Ceará (UFC), Fortaleza, CE, Brasil\\
+$^{2}$Earth and Environmental Sciences Division (EES-17), Los Alamos National Laboratory, Los Alamos, NM, EUA\\[2pt]
+Autor para correspondência: \texttt{henrique.raulino@alu.ufc.br}\par}
+\medskip
+{\small Trabalho final da disciplina Metodologia da Pesquisa II, PPGEEC/UFC, 17 de dezembro de 2026\par}
+\end{center}
+
+% Resumo: mesmos numeros do abstract em ingles (fontes la indicadas)
+\begin{abstract}
+\noindent A estação sismológica ISPT, na Isla de la Plata, fica sobre a região onde ocorrem, de tempos em tempos, eventos de deslizamento lento na zona de subducção do centro do Equador. O objetivo da nossa pesquisa é montar um catálogo dos terremotos registrados na ISPT com o E3WS, um sistema de aprendizado de máquina que trabalha com uma única estação, e comparar a evolução desses terremotos no tempo com o deslizamento lento medido por GNSS. Este manuscrito trata da primeira etapa: transferir o detector do E3WS para a ISPT no ano de 2014, um ano em que a componente leste do sensor ficou travada por seis meses. Descrevemos o algoritmo passo a passo (pré-processamento, 140 atributos por janela de 10~s, um detector XGBoost com três classes, uma regra de disparo, um marcador da onda P e modelos de fonte) e o procedimento usado para retreinar o detector com o ruído local. O detector original classificou 44,7\% das janelas de ruído local como onda P. % fonte: ../fontes/ruido_detector_original_dia195.txt
+Um detector retreinado com as três componentes acertou mais de 99,99\% num teste com janelas sorteadas, mas disparou em apenas 2 dos 9 eventos do catálogo em 13 dias independentes e em nenhum dos registrados com a componente leste travada; um detector que usa só as componentes norte e vertical disparou em 5 dos 9, incluindo os 3 eventos a menos de 100~km. % fonte: results/metricas_artigo.txt; results/taxas_deteccao.txt
+Substituir o canal travado por uma cópia do canal norte reduziu o erro na marcação da onda P de 0,56~s para 0,07~s. % fonte: results/metricas_artigo.txt sec. 3
+Interpretamos a falha como aprendizado por atalho causado pelo defeito do canal e apresentamos o plano que leva deste detector validado ao estudo final sobre sismicidade e deslizamento lento.
+
+\medskip\noindent\textbf{Palavras-chave:} detecção de terremotos; aprendizado de máquina; XGBoost; aprendizado por atalho; deslizamento lento; Equador.
+\end{abstract}
+
+% Aviso de status (mesma ideia da versao em ingles)
+\quadro{Situação deste documento}{Versão de trabalho preparada para avaliação na disciplina. Por orientação do Prof. Carlos Alexandre R. Fernandes e de Pablo Lara, o texto não foi submetido a um periódico: ele será a parte de métodos e validação do artigo final descrito na Seção~\ref{sec:plano}. Existe uma versão em inglês com o mesmo conteúdo, no formato do \textit{Journal of Seismology}.}
+
+\section{Introdução}
+\label{sec:intro}
+
+Quando ocorre um terremoto, a ruptura emite dois tipos principais de onda. A onda P (primária) é mais rápida e chega primeiro à estação; a onda S (secundária) chega depois e costuma ser mais forte. Quanto mais longe está o terremoto, maior é o intervalo entre a chegada da P e a da S. Um sistema de alerta antecipado de terremotos tenta reconhecer o evento nos primeiros segundos da onda P e estimar seu tamanho antes que as ondas mais fortes cheguem.
+
+O E3WS (\textit{Ensemble Earthquake Early Warning System}) é um sistema desse tipo que trabalha com os registros de uma única estação \citep{lara2023e3ws}. Ele é formado por um conjunto de modelos de aprendizado de máquina baseados em árvores de decisão com \textit{gradient boosting} (XGBoost; \citealt{chen2016xgboost}). Esses modelos detectam o terremoto, marcam o instante de chegada da onda P e estimam magnitude, distância, profundidade e direção de chegada (azimute reverso) a partir de apenas 3~s de onda P. No estudo original, o E3WS separou terremotos de ruído com 99,9\% de acerto e marcou a onda P com erro absoluto médio de 0,14~s \citep{lara2023e3ws}. % fonte: abstract de Lara et al. (2023), PDF conferido
+
+Como trabalha com o registro contínuo de uma estação, o E3WS também pode ser usado depois do fato (fora do tempo real) para montar um catálogo dos terremotos registrados naquela estação, inclusive eventos que a rede regional não informa. \citet[Seção~4.3]{lara2024thesis} usou o E3WS dessa forma numa análise de vários anos da sismicidade do Equador, numa estação mais distante da região de deslizamento lento. A estação ISPT, na Isla de la Plata, em frente à costa central do Equador, fica exatamente sobre a região dos eventos de deslizamento lento recorrentes da zona de subducção equatoriana, que vêm acompanhados de intensa sismicidade na interface entre as placas \citep{vallee2013sse}. Por isso ela é um lugar natural para estudar a relação entre terremotos e deslizamento lento.
+
+Os modelos de marcação da onda P e de estimativa da fonte do E3WS são gerais, mas o detector precisa ser retreinado para cada estação com o ruído dela, porque o ruído de cada local é diferente \citep{lara2023e3ws}. Essa etapa é descrita de forma breve no trabalho original e esconde escolhas práticas: quais dias de ruído usar, como retirar deles os terremotos, quais componentes manter e como verificar se o novo detector funciona. Na ISPT a escolha foi mais difícil, porque em 2014 a componente leste (canal HHE) ficou travada durante seis meses. Assim, transferir o E3WS virou também um teste de como um detector de aprendizado de máquina reage a um canal com defeito.
+
+O Quadro~1 resume os termos usados ao longo do texto.
+
+\quadro{Quadro 1. Conceitos básicos usados no texto}{\small
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item \textbf{Estação sismológica de três componentes:} sensor que mede o movimento do chão em três direções: leste-oeste (canal HHE), norte-sul (HHN) e vertical (HHZ). Na ISPT cada canal registra 125 amostras por segundo.
+  \item \textbf{Ruído sísmico:} tudo o que a estação registra e não é terremoto (mar, vento, atividade humana, o próprio instrumento). É diferente em cada local.
+  \item \textbf{Catálogo sísmico:} lista oficial de terremotos (data, hora, posição, profundidade, magnitude). Aqui, o catálogo do IG-EPN, que só traz eventos de magnitude 3,5 ou maior.
+  \item \textbf{Deslizamento lento (SSE, \textit{slow slip event}):} episódio em que o contato entre as placas desliza devagar, durante dias ou semanas, sem gerar as ondas fortes de um terremoto comum. É medido por GNSS (GPS de alta precisão), que registra o deslocamento do solo.
+  \item \textbf{Enxame sísmico:} muitos terremotos pequenos concentrados no tempo e no espaço, sem um evento principal claro.
+  \item \textbf{Classificador:} modelo que recebe um conjunto de números (atributos) e devolve a probabilidade de cada classe; aqui as classes são ruído, onda P e onda S.
+  \item \textbf{Falso alarme e evento perdido:} o detector dispara sem terremoto (falso positivo) ou não dispara quando há um terremoto (falso negativo).
+  \item \textbf{Aprendizado por atalho:} quando o modelo aprende uma pista que separa as classes nos dados de treino, mas que não tem relação real com o que se quer reconhecer \citep{geirhos2020shortcut}.
+\end{itemize}}
+
+O texto está organizado assim. A Seção~\ref{sec:objetivo} apresenta o objetivo da pesquisa e o que este manuscrito cobre. A Seção~\ref{sec:dados} descreve a estação e os dados. A Seção~\ref{sec:e3ws} explica o algoritmo do E3WS passo a passo, e a Seção~\ref{sec:metodo} mostra os passos seguidos para adaptá-lo à ISPT e avaliá-lo. As Seções~\ref{sec:resultados} e~\ref{sec:discussao} trazem e discutem os resultados, a Seção~\ref{sec:plano} descreve o plano de pesquisa até o artigo final e a Seção~\ref{sec:conclusao} conclui.
+
+\section{Objetivo da pesquisa}
+\label{sec:objetivo}
+
+\paragraph{Objetivo geral.} Montar, com o E3WS, um catálogo dos terremotos registrados na estação ISPT, o mais completo possível até magnitudes pequenas, e comparar sua evolução no tempo com os eventos de deslizamento lento da zona de subducção do centro do Equador medidos por GNSS.
+
+\paragraph{Perguntas de pesquisa.}
+\begin{enumerate}
+  \item[\textbf{P1}] O detector do E3WS pode ser transferido para a ISPT? Como validar um detector transferido de modo que se conheça seu desempenho em dados contínuos? \textit{(Respondida neste manuscrito.)}
+  \item[\textbf{P2}] Que fração dos terremotos do catálogo regional o detector encontra na ISPT, e até que magnitude abaixo do limite do catálogo ele consegue ir? \textit{(Resposta parcial aqui; tema principal da próxima etapa.)}
+  \item[\textbf{P3}] A sismicidade detectada na ISPT, em 2014 e em outros anos, aumenta durante os eventos de deslizamento lento, como observado por \citet{vallee2013sse}? \textit{(Artigo final.)}
+\end{enumerate}
+
+A Figura~\ref{fig:etapas} mostra como as três perguntas se encadeiam: cada uma depende da anterior. Não faz sentido comparar o número de terremotos com o deslizamento lento (P3) se não sabemos quantos terremotos o detector deixa passar (P2), e isso só pode ser medido com um detector que funcione na estação (P1).
+
+% Diagrama das etapas da pesquisa: so etapas e perguntas descritas no texto
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[caixaverde, text width=4.2cm, minimum height=3.1cm] (e1) {\textbf{Etapa 1 (este manuscrito)}\\[3pt] \textbf{P1}: transferir e validar o detector na ISPT, 2014\\[3pt] \footnotesize detector retreinado; canal com defeito; validação em dias inteiros};
+  \node[caixa, text width=4.2cm, minimum height=3.1cm, right=of e1] (e2) {\textbf{Etapa 2 (próxima)}\\[3pt] \textbf{P2}: quantos eventos do catálogo o detector encontra, e até que magnitude\\[3pt] \footnotesize retreino com sismos da ISPT; catálogo completo; ano inteiro};
+  \node[caixa, text width=4.2cm, minimum height=3.1cm, right=of e2] (e3) {\textbf{Etapa 3 (artigo final)}\\[3pt] \textbf{P3}: a sismicidade aumenta durante o deslizamento lento?\\[3pt] \footnotesize catálogo da ISPT comparado com o GNSS};
+  \draw[seta] (e1) -- (e2);
+  \draw[seta] (e2) -- (e3);
+\end{tikzpicture}
+\caption{Estrutura da pesquisa. Cada etapa responde a uma pergunta e é pré-requisito da seguinte. Este manuscrito cobre a Etapa 1 (verde); a Seção~\ref{sec:plano} detalha as Etapas 2 e 3.}
+\label{fig:etapas}
+\end{figure}
+
+\paragraph{Escopo deste manuscrito.} Respondemos à P1 para o ano de 2014 e damos uma primeira resposta, parcial, à P2. As contribuições são:
+\begin{enumerate}
+  \item uma descrição passo a passo do algoritmo do E3WS e do procedimento de retreino para uma estação nova;
+  \item uma transferência documentada do detector do E3WS para a ISPT, com a evidência de que o detector original não pode ser usado sem retreino;
+  \item um caso de aprendizado por atalho causado por um defeito de instrumento, que um teste padrão com janelas sorteadas não revela e uma validação com dias inteiros revela;
+  \item uma solução simples (um detector sem o canal com defeito e um marcador da onda P alimentado com a cópia de um canal sadio), com os ganhos medidos e seus limites.
+\end{enumerate}
+
+\section{Estação e dados}
+\label{sec:dados}
+
+\subsection{A estação ISPT e o canal leste travado}
+Usamos os registros contínuos de 2014 dos canais HHE, HHN e HHZ da estação EC.ISPT (Isla de la Plata, Equador; $1{,}262^\circ$S, $81{,}075^\circ$O), gravados a 125~amostras por segundo (metadados da estação, nas duas épocas de 2014). % fonte: pz/pb_ISPT.xml (SampleRate 125.0 nas epocas 2012-02-23 e 2014-07-08 de HH?); cabecalho dos miniSEED (sampling_rate = 125.0); scripts/e3ws_dia.py (STA_LAT, STA_LON)
+De 1º de janeiro a 8 de julho de 2014 o canal HHE ficou travado no valor $-8.382.254$ contagens, perto do limite do conversor de 24 bits, com picos ocasionais; dentro desse período há intervalos curtos de funcionamento normal. % fonte: RELATORIO_treino_validacao_ISPT2014.md sec. 2; results/canais_mortos_2014.csv
+Na prática, durante seis meses a estação registrou movimento em só duas das três direções. De 9 de julho a 31 de dezembro os três canais estão sadios. A Figura~\ref{fig:glitch} mostra o instante em que o canal volta a travar em 13 de junho de 2014 e, para comparação, um terremoto de magnitude 4,6 três horas depois, já com o HHE travado.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig_glitch.png}
+  \caption{Estação ISPT em 13 de junho de 2014 (rótulos da figura em inglês). (a) Às 15:03 UTC o canal HHE salta para o valor travado e aparece um pulso curto em HHN e HHZ; esse pulso é o único falso alarme confirmado na validação. (b) Terremoto de magnitude 4,6 a 14~km (IG-EPN) às 18:10 UTC, com o HHE travado: o terremoto aparece claramente em HHN e HHZ, mas o HHE é uma linha reta. HHE em contagens brutas; HHN e HHZ filtrados entre 1 e 20~Hz.}
+  \label{fig:glitch}
+\end{figure}
+
+\subsection{Catálogo de referência}
+A referência é o catálogo sísmico do Equador do IG-EPN \citep{igepn_catalog}. A cópia disponível contém só eventos tectônicos de magnitude 3,5 ou maior; num raio de 200~km da ISPT ela lista 53 eventos em 2014, dos quais 24 a menos de 100~km. % fonte: cabecalho do catalogo; scripts/catalogo_regiao.py -> results/catalogo_igepn_2014-01-01_2015-01-01_200km.csv (53 linhas; 24 com dist_km <= 100)
+O boletim internacional do ISC lista só 13 eventos na mesma área e período. O catálogo do IG-EPN é, portanto, a referência pública mais completa, mas não diz nada sobre terremotos menores que magnitude 3,5. % fonte: results/catalogo_isc_2014-01-01_2015-01-01_200km.csv
+Telessismos (terremotos distantes) de magnitude 6,5 ou maior foram tirados do catálogo do USGS apenas para excluir dias do conjunto de ruído. % fonte: results/usgs_mundo_M6.5_2014.csv
+
+\section{O algoritmo E3WS passo a passo}
+\label{sec:e3ws}
+
+Esta seção explica como o E3WS processa um registro contínuo. Os modelos e o código dos atributos são os de \citet{lara2023e3ws}; só o detector é retreinado (Seção~\ref{sec:metodo}). A Figura~\ref{fig:fluxo} dá a visão geral, e as subseções seguintes explicam cada bloco.
+
+\quadro{A ideia em uma frase}{O E3WS olha o registro da estação por uma ``janela'' de 10 segundos que anda de 1 em 1 segundo. Para cada posição da janela, resume o sinal em 140 números e pergunta a um classificador: ``isto é ruído, início de onda P ou onda S?''. Quando a resposta ``onda P'' fica forte por alguns segundos seguidos, ele declara um terremoto, marca o instante exato da onda P e estima o tamanho e a posição do evento.}
+
+% Fluxograma em TikZ: so etapas e parametros ja descritos no texto (nenhum numero novo)
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=4mm and 6mm]
+  \node[caixa, text width=4.3cm] (rec) {\textbf{1.} Registro contínuo\\ HHE, HHN, HHZ (125 Hz)};
+  \node[caixa, text width=4.3cm, below=of rec] (pre) {\textbf{2.} Pré-processamento\\ 100 Hz, resposta removida,\\ filtro de 1 a 7 Hz};
+  \node[caixa, text width=4.3cm, below=of pre] (win) {\textbf{3.} Janelas de 10 s,\\ passo de 1 s};
+  \node[caixa, text width=4.3cm, below=of win] (fv) {\textbf{4.} 140 atributos por janela\\ (45 por componente + 5)};
+  \node[caixaazul, text width=4.3cm, right=12mm of fv] (det) {\textbf{5. Detector}\\ XGBoost: P(ruído), P(P), P(S)};
+  \node[caixa, text width=4.3cm, above=of det] (trg) {\textbf{6. Gatilho}\\ média de P(P) nas últimas 3 janelas $\geq 0{,}80$};
+  \node[caixa, text width=4.3cm, above=of trg] (pick) {\textbf{7. Marcador da P}\\ últimos 8 s, probabilidade\\ de P a cada 0,1 s};
+  \node[caixa, text width=4.3cm, above=of pick] (src) {\textbf{8. Modelos de fonte}\\ magnitude, distância,\\ profundidade, azimute};
+  \node[caixa, right=10mm of src, text width=2.7cm] (out) {Lista de eventos\\ (hora, magnitude, distância)};
+  \node[draw, dashed, align=center, font=\footnotesize, text width=2.7cm, right=10mm of det] (re) {Retreinado para cada estação: ruído local + terremotos globais};
+  \draw[seta] (rec) -- (pre); \draw[seta] (pre) -- (win); \draw[seta] (win) -- (fv);
+  \draw[seta] (fv) -- (det); \draw[seta] (det) -- (trg); \draw[seta] (trg) -- (pick); \draw[seta] (pick) -- (src); \draw[seta] (src) -- (out);
+  \draw[seta, dashed] (re) -- (det);
+\end{tikzpicture}
+\caption{Cadeia de processamento do E3WS em dados contínuos. Azul: o único modelo retreinado para uma estação nova. Cinza: etapas e modelos usados como distribuídos com o E3WS. Os números dos blocos correspondem às Subseções~\ref{sec:passo-pre} a~\ref{sec:passo-fonte}.}
+\label{fig:fluxo}
+\end{figure}
+
+\subsection{Blocos 1 e 2: pré-processamento}
+\label{sec:passo-pre}
+O registro bruto está em ``contagens'' do conversor e depende do instrumento. Para que o modelo veja sempre o mesmo tipo de sinal, os registros são reamostrados para 100~Hz, a resposta do instrumento é removida com os metadados da estação (o resultado fica em aceleração) e o sinal é filtrado entre 1 e 7~Hz. % fonte: functions/pb_utils_v16.py (resample 100 Hz, remove_response ACC); RELATORIO sec. 3.1 e 3.2
+O filtro mantém a faixa de frequências em que os terremotos locais e regionais aparecem bem e corta parte do ruído muito lento e muito rápido.
+
+\subsection{Bloco 3: janelas deslizantes}
+\label{sec:passo-janelas}
+O registro contínuo é cortado em janelas de 10~s que andam em passos de 1~s (Figura~\ref{fig:janelas}). Cada segundo do registro aparece, portanto, em 10 janelas diferentes, e um dia inteiro gera 86.400 janelas. % fonte: scripts/e3ws_dia.py (JANELA, PASSO = 10, 1; docstring passo 2)
+Isso dá ao sistema uma nova decisão a cada segundo.
+
+% Diagrama esquematico das janelas deslizantes (sinal desenhado com funcao analitica, ilustrativo)
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.95cm, y=1cm]
+  % eixo do tempo
+  \draw[-{Stealth[length=2mm]}] (0,-3.1) -- (14.6,-3.1) node[right, font=\small] {tempo (s)};
+  \foreach \t in {0,2,...,14} { \draw (\t,-3.05) -- (\t,-3.15) node[below, font=\scriptsize] {\t}; }
+  % sinal esquematico: ruido + chegada da onda P em t = 9 s
+  \draw[gray!70, line width=0.5pt] plot[domain=0:14, samples=700] (\x, {0.12*sin(1100*\x)*cos(410*\x) + (\x>9)*0.75*exp(-0.45*(\x-9))*sin(1170*\x)});
+  \draw[red!70, dashed] (9,-0.9) -- (9,0.95) node[above, font=\scriptsize, text=red!70] {chegada da onda P};
+  % janelas
+  \foreach \i/\c in {0/blue, 1/blue, 2/blue} {
+    \draw[thick, \c!70, fill=\c!8, fill opacity=0.6] (\i,{-1.2-0.55*\i}) rectangle ({\i+10},{-0.8-0.55*\i});
+    \node[font=\scriptsize, anchor=west] at ({\i+10.1},{-1.0-0.55*\i}) {janela \the\numexpr\i+1\relax: de \i\ a \the\numexpr\i+10\relax\ s};
+  }
+  \node[font=\scriptsize] at (5,-2.62) {$\vdots$ \ uma nova janela a cada 1 s (86.400 por dia)};
+\end{tikzpicture}
+\caption{Janelas deslizantes (esquema). Cada janela tem 10~s e começa 1~s depois da anterior. As primeiras janelas que contêm a chegada da onda P (linha tracejada) são as que o detector deve reconhecer como ``onda P''. O sinal é desenhado só para ilustrar.}
+\label{fig:janelas}
+\end{figure}
+
+\subsection{Bloco 4: atributos}
+\label{sec:passo-atributos}
+Os modelos nunca veem a forma de onda diretamente. Cada janela é resumida em 140 números, chamados atributos, calculados nos domínios do tempo (por exemplo, amplitudes e como elas variam), da frequência (como a energia se distribui entre as frequências) e cepstral (a forma do espectro). São 45 atributos para cada componente, mais 5 que combinam as componentes \citep{lara2023e3ws} (Figura~\ref{fig:detector}). % fonte: RELATORIO sec. 3.2; treino_DET/pb_index_SASPe_official_v16.csv (140 nomes)
+Quando uma componente falta ou está travada, seus 45 atributos ficam indefinidos (NaN, ``não é um número''). Esse detalhe é central para os resultados deste trabalho.
+
+\subsection{Bloco 5: o detector}
+\label{sec:passo-detector}
+O detector é uma padronização dos atributos seguida de um classificador XGBoost \citep{chen2016xgboost} com três classes: ruído, onda P e onda S. O XGBoost constrói em sequência um conjunto de árvores de decisão pequenas. Cada árvore faz perguntas simples sobre os atributos (``a energia entre 2 e 4~Hz é maior que tal valor?'') e cada nova árvore é treinada para corrigir os erros das anteriores. A soma das respostas de todas as árvores vira uma probabilidade para cada classe (Figura~\ref{fig:detector}).
+
+No conjunto de treino original, uma janela da classe P contém 7~s antes e 3~s depois da chegada da onda P, e uma janela S o mesmo em torno da chegada da onda S. % fonte: nome do arquivo atr_eq (DET_7.00tp3.00...PSlabel); CONCEITOS.md
+As janelas de terremoto vêm de um conjunto de dados global, enquanto as janelas de ruído têm de vir da estação de interesse. É por isso que o detector é o único modelo retreinado: ele precisa aprender como é o ``silêncio'' de cada lugar.
+
+% Diagrama janela -> atributos -> arvores -> probabilidades (esquematico; probabilidades do exemplo marcadas como exemplo)
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=4mm and 6mm]
+  \node[caixa, text width=2.4cm, minimum height=2.6cm] (jan) {Janela de 10 s\\ três componentes\\ (E, N, Z)};
+  \node[caixa, text width=2.7cm, minimum height=2.6cm, right=7mm of jan] (atr) {\textbf{140 atributos}\\[2pt] \footnotesize 45 de E\\ 45 de N\\ 45 de Z\\ 5 combinados};
+  % arvores
+  \node[caixaazul, text width=1.5cm, right=9mm of atr, yshift=8mm] (a1) {\footnotesize árvore 1};
+  \node[caixaazul, text width=1.5cm, below=2mm of a1] (a2) {\footnotesize árvore 2};
+  \node[font=\small, below=0mm of a2] (adots) {$\vdots$};
+  \node[caixaazul, text width=1.5cm, below=0mm of adots] (an) {\footnotesize árvore 6.000};
+  \node[draw, dashed, rounded corners=3pt, fit=(a1)(an), inner sep=2.5mm, label={[font=\footnotesize]above:XGBoost}, label={[font=\scriptsize, align=center]below:em sequência: cada árvore\\corrige as anteriores}] (xgb) {};
+  \node[caixa, text width=2.9cm, minimum height=2.6cm, right=9mm of xgb] (prob) {\textbf{Probabilidades}\\[2pt] \footnotesize P(ruído)\\ P(onda P)\\ P(onda S)\\[2pt] (somam 1)};
+  \draw[seta] (jan) -- (atr);
+  \draw[seta] (atr) -- (xgb);
+  \draw[seta] (xgb) -- (prob);
+\end{tikzpicture}
+\caption{Do sinal à decisão (esquema). Cada janela vira 140 números; as árvores do XGBoost, treinadas em sequência, combinam esses números numa probabilidade para cada classe. Se uma componente está travada, os 45 atributos dela ficam vazios (NaN). O número de árvores é o usado no retreino (Seção~\ref{sec:passo-treino}).}
+\label{fig:detector}
+\end{figure}
+
+\subsection{Bloco 6: o gatilho}
+\label{sec:passo-gatilho}
+Uma janela isolada com probabilidade alta de onda P ainda não basta para declarar um terremoto. O gatilho segue o programa de tempo real do E3WS (Algoritmo~\ref{alg:dia}): um evento é declarado quando a \emph{média} da probabilidade de P nas últimas 3 janelas atinge um limiar, aqui 0,80. Depois disso o gatilho fica desarmado e só é rearmado quando a média da probabilidade de ruído nas últimas 5 janelas chega a 0,99, isto é, quando o sinal volta a parecer ruído com segurança (Figura~\ref{fig:gatilho}). % fonte: scripts/e3ws_dia.py (docstring, passo 4)
+O rearme evita que um mesmo terremoto gere vários disparos seguidos.
+
+O limiar controla o equilíbrio entre eventos perdidos e falsos alarmes. Como o detector toma uma decisão por segundo, mesmo uma taxa de erro de 0,01\% no ruído daria cerca de 9 janelas de ruído acima do limiar por dia. % fonte: 86400 x 0,0001 = 8,6 (CONCEITOS.md, falso alarme)
+Por isso o detector precisa errar muito pouco no ruído para ser útil em dados contínuos.
+
+% Curva ilustrativa (nao medida) para explicar a regra de disparo e rearme
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.42cm, y=3.2cm]
+  % eixos
+  \draw[-{Stealth[length=2mm]}] (0,0) -- (31,0) node[right, font=\small] {tempo (s)};
+  \draw[-{Stealth[length=2mm]}] (0,0) -- (0,1.12) node[above, font=\small] {probabilidade};
+  \foreach \y/\l in {0/0, 0.5/0{,}5, 1/1} { \draw (-0.2,\y) -- (0.2,\y); \node[left, font=\scriptsize] at (-0.2,\y) {\l}; }
+  % limiares
+  \draw[red!70, dashed] (0,0.80) -- (30,0.80) node[right, font=\scriptsize, text=red!70] {0,80};
+  \draw[gray!70, dotted, thick] (0,0.99) -- (30,0.99) node[right, font=\scriptsize, text=gray!70] {0,99};
+  % P(P): baixa, sobe, cai
+  \draw[blue!70, thick] plot[smooth, tension=0.6] coordinates {(0,0.02) (5,0.03) (8,0.05) (9,0.35) (10,0.82) (11,0.93) (12,0.96) (14,0.90) (16,0.55) (18,0.20) (20,0.06) (24,0.02) (30,0.01)};
+  % P(ruido): alta, cai, volta
+  \draw[gray!60, thick, dashed] plot[smooth, tension=0.6] coordinates {(0,0.97) (5,0.96) (8,0.94) (9,0.60) (10,0.15) (12,0.03) (14,0.05) (16,0.20) (18,0.50) (20,0.85) (22,0.995) (30,0.998)};
+  % marcacoes
+  \fill[red!70] (12,0.96) circle (2.5pt);
+  \node[font=\scriptsize, align=left, anchor=south west] at (12.4,1.0) {\textbf{disparo}: média das 3 últimas\\ janelas de P(P) $\geq 0{,}80$};
+  \fill[black!60] (23,0.995) circle (2.5pt);
+  \node[font=\scriptsize, align=left, anchor=north west] at (22.5,0.70) {\textbf{rearme}: média das 5\\ últimas de P(ruído) $\geq 0{,}99$};
+  % legenda
+  \draw[blue!70, thick] (2,0.62) -- (3.5,0.62) node[right, font=\scriptsize, text=black] {P(onda P)};
+  \draw[gray!60, thick, dashed] (2,0.50) -- (3.5,0.50) node[right, font=\scriptsize, text=black] {P(ruído)};
+\end{tikzpicture}
+\caption{Regra de disparo e rearme (curvas ilustrativas, não medidas). Quando a onda P chega, a probabilidade de P (azul) sobe e a de ruído (cinza) cai. O evento é declarado quando a média de P(P) nas últimas 3 janelas passa de 0,80; o gatilho só volta a armar quando a média de P(ruído) nas últimas 5 janelas passa de 0,99. Um pico de uma só janela acima de 0,80 não dispara.}
+\label{fig:gatilho}
+\end{figure}
+
+\subsection{Blocos 7 e 8: marcação da onda P e estimativa da fonte}
+\label{sec:passo-fonte}
+O gatilho diz que há um terremoto, mas com a precisão de alguns segundos. Para achar o instante exato da onda P, o marcador (outro classificador XGBoost) calcula uma probabilidade de onda P a cada 0,1~s nos últimos 8~s da janela que disparou; a chegada da P é colocada no máximo dessa curva, com o deslocamento usado no programa de tempo real do E3WS. % fonte: scripts/e3ws_dia.py (JANELA_PICK, MOV_TIME, PTRAIN = 8, 0.1, 0.5; funcao caracterizar)
+Em seguida, os modelos de fonte estimam magnitude, distância epicentral, profundidade e azimute reverso a partir de uma janela que começa 7~s antes da P marcada e contém 3~s de onda P (primeira estimativa) ou 46~s (estimativa final), com atributos calculados entre 1 e 45~Hz. % fonte: scripts/e3ws_dia.py (TPS = (3, 46)); modelos 7tp3f45 (CONCEITOS.md)
+Com uma só estação, o azimute reverso depende das componentes horizontais (leste e norte) e é o parâmetro menos confiável.
+
+O Algoritmo~\ref{alg:dia} junta os oito blocos no processamento de um dia inteiro.
+
+\begin{algorithm}[ht]
+\caption{E3WS em um dia de dados contínuos (como executado neste trabalho)}
+\label{alg:dia}
+\begin{algorithmic}[1]
+\Require registro de um dia com três componentes; detector $D$; marcador da P; modelos de fonte; limiar $\theta = 0{,}80$
+\State pré-processar o registro (100 Hz, remoção da resposta, filtro de 1 a 7 Hz)
+\For{cada janela de 10 s $w_k$, $k = 1, \dots, 86.400$ (passo de 1 s)}
+  \State $\mathbf{x}_k \gets$ 140 atributos de $w_k$ \Comment{detector NZ: só os 90 atributos de N e Z}
+  \State $(p^{\text{ruído}}_k, p^{P}_k, p^{S}_k) \gets D(\mathbf{x}_k)$
+\EndFor
+\State armado $\gets$ verdadeiro
+\For{$k = 3, \dots, 86.400$}
+  \If{armado \textbf{e} $\frac{1}{3}\sum_{j=k-2}^{k} p^{P}_j \geq \theta$}
+    \State tomar os últimos 8 s de $w_k$; se o HHE estiver travado, usar uma cópia do HHN \Comment{Seç.~\ref{sec:res-picker}}
+    \State $t_P \gets$ instante do máximo da curva do marcador (passo de 0,1 s)
+    \State estimar magnitude, distância, profundidade e azimute com 3 s e 46 s de onda P após $t_P$
+    \State registrar o evento; armado $\gets$ falso
+  \ElsIf{\textbf{não} armado \textbf{e} $\frac{1}{5}\sum_{j=k-4}^{k} p^{\text{ruído}}_j \geq 0{,}99$}
+    \State armado $\gets$ verdadeiro
+  \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\section{Metodologia: adaptação do E3WS à ISPT}
+\label{sec:metodo}
+
+A adaptação seguiu os passos do Algoritmo~\ref{alg:treino}, detalhados a seguir. Todos os passos estão em programas (\textit{scripts}), e os programas, registros de execução e resultados intermediários estão arquivados em acesso aberto \citep{raulino2026zenodo}.
+
+\begin{algorithm}[ht]
+\caption{Retreino e validação do detector do E3WS para uma estação nova}
+\label{alg:treino}
+\begin{algorithmic}[1]
+\State \textbf{Inventário}: verificar a cobertura de dados e o estado de cada canal em todo o período
+\State \textbf{Dias de ruído}: sortear dias; excluir os que têm eventos regionais, grandes telessismos ou falhas de dados
+\State \textbf{Máscara}: retirar as janelas em torno de disparos STA/LTA dentro dos dias escolhidos
+\State \textbf{Atributos}: calcular os atributos das janelas de ruído (passo de 2 s)
+\State \textbf{Treino}: janelas de ruído da estação + janelas de terremotos globais $\rightarrow$ XGBoost (ruído, P, S)
+\State \textbf{Teste 1}: janelas sorteadas e separadas do treino (otimista)
+\State \textbf{Teste 2}: dias inteiros independentes, evento por evento, contra o catálogo
+\State \textbf{Teste 3}: execução contínua em outro período; inspecionar cada detecção fora do catálogo
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Passo 1: inventário dos dados e estado dos canais}
+Antes de montar o conjunto de ruído, medimos para cada dia de 2014 a cobertura de dados e o estado de cada canal. Foi assim que o período de HHE travado foi encontrado. % fonte: scripts/inventario_dados.py -> results/cobertura_dados_2014.csv; scripts/canais_mortos.py -> results/canais_mortos_2014.csv
+Esse passo parece burocrático, mas os resultados mostram que ele é decisivo.
+
+\subsection{Passos 2 a 4: o conjunto de ruído}
+Sorteamos 24 dias de 2014 (dois por mês), dos quais 13 têm o canal HHE travado. Foram excluídos dias com eventos do IG-EPN a menos de 300~km, telessismos de magnitude 6,5 ou maior, ou dados incompletos. Mesmo num dia sem eventos de catálogo podem existir terremotos pequenos; para retirá-los, usamos um disparador STA/LTA recursivo na componente vertical. Ele compara a energia média dos últimos segundos (STA, curto prazo) com a de um período mais longo (LTA, longo prazo) e dispara quando a razão cresce de repente (1 a 7~Hz, 60~s/240~s, liga em 2,8, desliga em 0,5); retiramos 60~s antes e depois de cada disparo, como nas ferramentas de ruído do E3WS. A máscara retirou só 0,5\% das janelas. % fonte: RELATORIO sec. 3.1; GUIA.md D3 e D5 (mascara do Pablo)
+O resultado foram 1.029.441 janelas de ruído utilizáveis (passo de 2~s), 557.944 delas com a componente leste travada; 900.000 foram sorteadas para o treino, como na configuração original. % fonte: results/treino_DET_log.txt; scripts/treinar_DET.py (N_RUIDO = 900000)
+
+\subsection{Passo 5: treino de dois detectores}
+\label{sec:passo-treino}
+\paragraph{Terremotos.} Usamos o conjunto oficial de atributos de terremotos distribuído com o E3WS (magnitude 3 ou maior): 167.525 janelas de 21.778 terremotos, das quais 70.193 são da classe P e 97.332 da classe S. Nenhum desses registros vem da ISPT. % fonte: results/treino_DET_log.txt (linha "Terremotos")
+
+\paragraph{Modelos.} Os dois detectores usam 6.000 árvores de profundidade 4 e taxa de aprendizado 0,05; os demais hiperparâmetros são os do E3WS. % fonte: scripts/treinar_DET.py linhas 64 a 69
+\begin{itemize}
+  \item \textbf{3C} usa os 140 atributos das três componentes (tempo de treino de 22,8~min);
+  \item \textbf{NZ} usa só os 90 atributos das componentes norte e vertical (11,1~min) e, portanto, não depende do canal com defeito.
+\end{itemize}
+O treino rodou na GPU de um notebook (NVIDIA RTX 3050). % fonte: results/treino_DET_log.txt e treino_DET_NZ_log.txt (tempo total); RELATORIO sec. 3.2
+Avaliamos também o detector distribuído com o E3WS, treinado com o ruído da estação SLRZ, no Peru, sem nenhum retreino (``detector original'').
+
+\subsection{Passos 6 a 8: avaliação em três níveis}
+\label{sec:niveis}
+Os três testes vão do mais fácil e menos realista ao mais difícil e mais próximo do uso real:
+\begin{enumerate}
+  \item \textit{Teste aleatório 90/10.} Separamos 10\% dos terremotos (por evento) e 10\% das janelas de ruído (90.000, por janela). Como janelas de ruído dos mesmos dias aparecem no treino e no teste, esse teste é otimista para o ruído.
+  \item \textit{Validação em dias inteiros.} 13 dias que não foram usados no treino, processados de forma contínua com o Algoritmo~\ref{alg:dia}: 6 dias calmos (3 com HHE travado) e 7 dias com eventos do IG-EPN a menos de 200~km, num total de 9 eventos. Um evento conta como detectado quando o instante da P dado pelo E3WS cai entre a hora de origem menos 5~s e a hora de origem mais $d/5{,}5 + 15$~s, em que $d$ é a distância epicentral em km. % fonte: RELATORIO sec. 4.2
+  Em outras palavras: a P tem de aparecer perto de quando ela deveria chegar à estação, dada a distância do evento.
+  \item \textit{Segundo semestre de 2014.} Com os três canais sadios, rodamos o detector 3C em torno dos 26 eventos do IG-EPN a menos de 200~km entre 9 de julho e 31 de dezembro, e de forma contínua em 6 dias inteiros. % fonte: DIARIO.md item 18; fontes/numeros_extra.txt sec. 3 e 4
+\end{enumerate}
+Os instantes da P dados pelo E3WS foram comparados com uma marcação independente pelo critério de informação de Akaike (AIC; \citealt{maeda1985aic}) na componente vertical filtrada entre 1 e 15~Hz. Toda detecção fora do catálogo foi inspecionada visualmente nas formas de onda.
+
+\section{Resultados}
+\label{sec:resultados}
+
+\subsection{O detector original não serve para a ISPT}
+Em 1.500 janelas de ruído sorteadas de um dia calmo com os canais sadios (14 de julho de 2014), o detector original deu probabilidade de P acima de 0,8 em 44,7\% das janelas (acima de 0,5 em 60,9\%; média 0,59). Os dois detectores retreinados deram 0\% nas mesmas janelas. % fonte: fontes/ruido_detector_original_dia195.txt
+Em torno dos 26 eventos do IG-EPN de julho a dezembro, o detector original passou de 0,99 em todos. % fonte: results/prob_eventos_jul_dez_ART.txt (26 de 26 com max P >= 0.99)
+Ele ``encontra'' todos os eventos só porque dispara quase o tempo todo: o ruído da ISPT, perto do mar, não se parece com o ruído da estação peruana com que ele foi treinado. O retreino com ruído local é, portanto, necessário.
+
+\subsection{Teste aleatório 90/10}
+A Tabela~\ref{tab:teste} e a Figura~\ref{fig:confusao}(a,b) resumem o teste com janelas separadas. Nenhuma janela de ruído foi classificada como P ou S por nenhum dos detectores, e só 2 (3C) e 5 (NZ) de 16.155 janelas de terremoto foram classificadas como ruído. Lido sozinho, esse teste sugere dois detectores quase perfeitos.
+
+\begin{table}[ht]
+  \centering
+  \caption{Teste aleatório 90/10 (janelas de 10~s). Terremotos separados por evento, ruído separado por janela.}
+  \label{tab:teste}
+  % fonte: results/metricas_artigo.txt sec. 1; results/treino_DET_log.txt e treino_DET_NZ_log.txt (matrizes)
+  \begin{tabular}{lrr}
+    \toprule
+    & 3C & NZ \\
+    \midrule
+    Janelas de ruído no teste & 90.000 & 90.000 \\
+    Ruído classificado como P ou S & 0 & 0 \\
+    Janelas de terremoto no teste & 16.155 & 16.155 \\
+    Terremoto classificado como ruído & 2 & 5 \\
+    Acerto nos terremotos (\%) & 99,988 & 99,969 \\
+    Acerto geral (\%) & 99,998 & 99,995 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.72\textwidth]{fig_confusion.png}
+  \caption{Matrizes de confusão (rótulos em inglês: \textit{noise} = ruído, \textit{earthquake} = terremoto). Cada matriz cruza a classe verdadeira (linhas) com a classe prevista (colunas); acertos ficam na diagonal. (a, b) Teste aleatório 90/10, janela por janela, três classes. (c, d) Validação em 13 dias inteiros, evento por evento (limiar 0,80); os verdadeiros negativos não são contados porque são cerca de 1,1 milhão de janelas.}
+  \label{fig:confusao}
+\end{figure}
+
+\subsection{Validação em dias inteiros}
+Nos 13 dias independentes o quadro muda (Tabela~\ref{tab:eventos} e Figura~\ref{fig:confusao}(c,d)). O detector 3C disparou em 2 dos 9 eventos do catálogo e em nenhum dos 5 eventos registrados com o HHE travado. O detector NZ disparou em 5 dos 9 eventos: 3 de 5 com HHE travado e 2 de 4 com HHE sadio, e em todos os 3 eventos a menos de 100~km (contra 1 de 3 do 3C). % fonte: results/taxas_deteccao.txt; fontes/numeros_extra.txt sec. 2
+Os dois detectores perderam os eventos a mais de 100~km, com uma exceção; dois dos eventos perdidos são profundos (49 e 63~km). % fonte: RELATORIO Tabela 1
+
+\begin{table}[ht]
+  \centering
+  \caption{Eventos do IG-EPN a menos de 200~km nos 13 dias de validação e média da probabilidade de P no disparo (limiar 0,80; ``não'' indica que não houve disparo).}
+  \label{tab:eventos}
+  % fonte: RELATORIO_treino_validacao_ISPT2014.md Tabela 1; results/avaliacao_validacao/eventos_catalogo.csv
+  \begin{tabular}{lcrrcll}
+    \toprule
+    Origem (UTC) & Mag. & Dist. (km) & Prof. (km) & HHE & 3C & NZ \\
+    \midrule
+    2014-01-02 08:42 & 3,9 & 148 & 8 & travado & não & 0,95 \\
+    2014-01-05 16:29 & 3,7 & 184 & 63 & travado & não & não \\
+    2014-06-13 18:10 & 4,6 & 14 & 3 & travado & não & 1,00 \\
+    2014-06-13 19:16 & 3,8 & 11 & 7 & travado & não & 0,98 \\
+    2014-07-02 16:10 & 3,6 & 151 & 9 & travado & não & não \\
+    2014-07-18 12:08 & 4,1 & 108 & 6 & sadio & não & não \\
+    2014-08-01 10:05 & 3,9 & 112 & 13 & sadio & 0,84 & 0,87 \\
+    2014-09-05 05:38 & 3,6 & 104 & 49 & sadio & não & não \\
+    2014-09-05 20:50 & 3,9 & 64 & 10 & sadio & 0,99 & 0,87 \\
+    \midrule
+    Detectados & & & & & 2/9 & 5/9 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+A Figura~\ref{fig:prob164} mostra a probabilidade de P em 13 de junho, depois que o HHE travou às 15:03. Para o terremoto de magnitude 4,6 a 14~km, o detector 3C chegou a 0,78 numa única janela (média de 3 janelas de 0,67, abaixo do limiar), e a 0,37 para o de magnitude 3,8 a 11~km; o detector NZ chegou a 1,00 nos dois. % fonte: fontes/numeros_extra.txt sec. 1
+Ou seja, um terremoto forte e muito próximo da estação, visível a olho nu no registro (Figura~\ref{fig:glitch}b), passou despercebido pelo detector 3C. Nos dias com o canal sadio os dois detectores se comportaram de forma parecida (2 de 4 eventos cada).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.8\textwidth]{fig_prob_day164.png}
+  \caption{Probabilidade de P em 13 de junho de 2014 para os detectores 3C e NZ (passo de 1~s; rótulos em inglês). Linha vermelha tracejada: limiar de disparo 0,80. Linhas pontilhadas: eventos do IG-EPN. Linha laranja traço-ponto: pulso do HHE às 15:03 (Figura~\ref{fig:glitch}a), depois do qual o HHE fica travado. Os picos do NZ entre os dois eventos de catálogo incluem réplicas do evento de magnitude 4,6 (18:40 e 18:45).}
+  \label{fig:prob164}
+\end{figure}
+
+\subsection{Falsos alarmes e taxa de disparos}
+Fora dos 9 eventos do catálogo, os 13 dias têm 1.121.641 janelas (Tabela~\ref{tab:fp}). Os dois detectores classificaram mais de 99,98\% delas como ruído. O detector 3C disparou 3 vezes fora do catálogo (0,23 por dia) e o NZ 5 vezes (0,38 por dia). Só um desses disparos é falso alarme: o pulso do HHE de 13 de junho às 15:03:26 (Figura~\ref{fig:glitch}a), comum aos dois detectores. Os outros mostram fases P e S claras nas formas de onda e são terremotos locais menores que o limite do catálogo (por exemplo, 14 de julho às 23:46:56, intervalo S$-$P de cerca de 2,3~s, magnitude 3,0 estimada pelo E3WS). % fonte: RELATORIO sec. 4.3 e 4.5
+Esses disparos são, portanto, um ganho: terremotos reais que o catálogo não tem. A probabilidade média de P no ruído foi de 0,00002 (3C) e 0,00004 (NZ). % fonte: results/metricas_artigo.txt sec. 2
+
+\begin{table}[ht]
+  \centering
+  \caption{Falsos positivos e taxa de disparos nos 13 dias de validação (limiar 0,80).}
+  \label{tab:fp}
+  % fonte: results/taxas_deteccao.txt; RELATORIO sec. 4.5 Tabela 3
+  \begin{tabular}{lrr}
+    \toprule
+    & 3C & NZ \\
+    \midrule
+    Janelas fora dos eventos do catálogo & \multicolumn{2}{c}{1.121.641} \\
+    Ruído classificado como ruído (\%) & 99,998 & 99,989 \\
+    Janelas com P $\geq$ 0,80 & 10 & 19 \\
+    Disparos fora do catálogo & 3 & 5 \\
+    \quad por dia & 0,23 & 0,38 \\
+    \quad falsos alarmes confirmados & 1 & 1 \\
+    Eventos do catálogo detectados & 2/9 & 5/9 \\
+    \quad a menos de 100 km & 1/3 & 3/3 \\
+    \quad a mais de 100 km & 1/6 & 2/6 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Marcação da onda P com um canal travado}
+\label{sec:res-picker}
+Comparado à marcação AIC, o instante da P dado pelo E3WS ficou a até 0,13~s nas 5 detecções do NZ com HHE sadio, mas de 0,64 a 1,74~s adiantado nas 5 detecções com HHE travado: os atributos indefinidos da componente leste deformam a curva do marcador. Alimentar o marcador com uma cópia da componente norte no lugar da leste travada trouxe as 10 marcações para menos de 0,14~s da marcação AIC (Figura~\ref{fig:picks}). Nas 10 detecções, o erro passou de uma média de $-0{,}56$~s (desvio padrão de 0,57~s, erro absoluto médio de 0,56~s) para $-0{,}07$~s (desvio padrão de 0,05~s, erro absoluto médio de 0,07~s). % fonte: results/metricas_artigo.txt sec. 3; RELATORIO sec. 6.1
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.78\textwidth]{fig_picks.png}
+  \caption{Quatro das 10 detecções do NZ (componente vertical, 1 a 15~Hz; rótulos em inglês), alinhadas na marcação AIC (cinza). Laranja tracejado: marcação do E3WS antes da correção; azul: depois da correção (cópia da componente norte no lugar da leste travada). Os dois eventos de cima têm o HHE travado; os dois de baixo têm o HHE sadio e não mudam.}
+  \label{fig:picks}
+\end{figure}
+
+\subsection{Parâmetros da fonte}
+Para os 5 eventos detectados pelo NZ, a magnitude estimada com 46~s de onda P diferiu da do catálogo em $+0{,}09 \pm 0{,}13$ (erro absoluto médio de 0,14), e a distância epicentral teve erro absoluto médio de 14~km. % fonte: results/metricas_artigo.txt sec. 4
+Esses valores vêm de execuções feitas antes da correção do marcador e de apenas 5 eventos, por isso são apenas indicativos.
+
+\subsection{Segundo semestre de 2014, com os canais sadios}
+Com os três canais sadios (9 de julho a 31 de dezembro), o detector 3C disparou em 14 dos 26 eventos do IG-EPN a menos de 200~km (9 de 13 a menos de 100~km, 5 de 13 a mais), e sua probabilidade de P passou de 0,80 em pelo menos uma janela em 19 deles. % fonte: fontes/numeros_extra.txt sec. 3 (results/fonte_eventos_jul_dez_3C.csv)
+Entre as perdas, destacam-se um evento de magnitude 4,9 a 124~km com onda P emergente, que começa de forma gradual (probabilidade máxima de P de 0,002); um de magnitude 4,3 a 58~km sem sinal visível na ISPT (provável erro de hora ou de posição no catálogo); e um de magnitude 3,5 a 42~km cuja probabilidade de P chegou a 0,99 em janelas isoladas sem satisfazer a regra das 3 janelas. % fonte: results/prob_eventos_jul_dez_3C.txt; DIARIO.md item 18
+Em 6 dias inteiros processados de forma contínua (515.335 janelas), o detector 3C produziu 6 detecções: 4 eventos do catálogo e 2 terremotos locais ausentes do catálogo (S$-$P de cerca de 12 e 7~s), e nenhum falso alarme. % fonte: fontes/numeros_extra.txt sec. 4; DIARIO.md item 18
+
+\section{Discussão}
+\label{sec:discussao}
+
+\subsection{Um defeito do canal virou uma pista para o modelo}
+No conjunto de ruído, mais da metade das janelas tinha os atributos da componente leste indefinidos: 557.944 das 1.029.441 janelas de ruído tinham o HHE travado. Já todas as janelas de terremoto do treino tinham três componentes sadias. Um classificador pode então separar as classes pelo estado do canal leste, e não pelo sinal sísmico (Figura~\ref{fig:atalho}). É o padrão conhecido como aprendizado por atalho \citep{geirhos2020shortcut}: uma característica correlacionada com a classe nos dados de treino, mas sem relação causal com ela. Uma analogia: se, num conjunto de fotos, todos os cachorros estão na grama e todos os gatos no sofá, um modelo pode aprender a reconhecer ``grama'' em vez de ``cachorro''.
+
+As observações concordam com essa interpretação. O detector 3C perdeu todos os 5 eventos registrados com o HHE travado, inclusive o de magnitude 4,6 a 14~km, cuja probabilidade de P ficou em 0,78; ele se comportou como o NZ quando o canal estava sadio; e retirar os atributos da componente leste (NZ) recuperou as detecções. Não fizemos um teste direto de ablação (por exemplo, alimentar o detector 3C com uma cópia da componente norte), então o atalho é a explicação mais provável, mas ainda não está demonstrado.
+
+% Diagrama do aprendizado por atalho: so numeros ja citados no texto (557.944 de 1.029.441; 167.525; 0,78)
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=5mm and 8mm]
+  \node[caixa, text width=4.6cm] (ruido) {\textbf{Ruído da ISPT} (treino)\\ \footnotesize 557.944 de 1.029.441 janelas\\ com o canal leste travado\\ $\Rightarrow$ atributos de E vazios (NaN)};
+  \node[caixa, text width=4.6cm, below=of ruido] (eq) {\textbf{Terremotos globais} (treino)\\ \footnotesize 167.525 janelas,\\ todas com as três componentes sadias};
+  \node[caixavermelha, text width=4.0cm, anchor=west, xshift=14mm] at ($(ruido.east)!0.5!(eq.east)$) (regra) {\textbf{Pista fácil que o modelo pode aprender:}\\[2pt] ``canal leste vazio\\ $\Rightarrow$ é ruído''};
+  \node[caixavermelha, text width=4.6cm, below=10mm of eq] (val) {\textbf{Na validação (13/06/2014):}\\ \footnotesize terremoto de magnitude 4,6 a 14 km, com o canal leste travado $\Rightarrow$ 3C não dispara (P máx. 0,78)};
+  \node[caixaverde, text width=4.0cm, anchor=west] at (regra.west |- val.west) (nz) {\textbf{Solução (detector NZ):}\\ \footnotesize ignorar a componente leste; a pista deixa de existir $\Rightarrow$ NZ dispara (1,00)};
+  \draw[seta] (ruido.east) -- (regra);
+  \draw[seta] (eq.east) -- (regra);
+  \draw[seta] (regra.south) -- (val.north east);
+  \draw[seta, dashed] (val) -- (nz);
+\end{tikzpicture}
+\caption{Como o defeito do canal pode virar um atalho. No treino, a ausência da componente leste só aparece em janelas de ruído; o modelo pode usar essa ausência como sinal de ``ruído'' e, por isso, rejeitar um terremoto real registrado com o canal travado. Retirar a componente leste do detector elimina a pista.}
+\label{fig:atalho}
+\end{figure}
+
+\subsection{Por que o teste aleatório não mostrou o problema}
+O teste aleatório 90/10 deu mais de 99,9\% para os dois detectores porque reproduz as condições do treino: as janelas de ruído do teste vêm dos mesmos dias das janelas de treino, se sobrepõem a elas por vários segundos e têm o mesmo defeito de canal; e nenhum terremoto do teste tem um canal travado. O atalho é, portanto, recompensado, e não punido. Só a validação em dias inteiros independentes, com terremotos reais registrados com o defeito, o expôs. A Figura~\ref{fig:niveis} resume o que cada nível de teste mostrou.
+
+Esse é o principal resultado metodológico do trabalho: \emph{um número alto num teste com janelas sorteadas não garante que o detector funcione em dados contínuos}. Para qualquer transferência de um detector de estação única, recomendamos (i) separar o ruído por dia, e não por janela, (ii) validar em dias contínuos que nunca foram usados no treino e (iii) informar os resultados separadamente para cada estado do instrumento.
+
+% Resumo visual dos tres niveis de avaliacao: numeros das Tabelas 1 a 3 e da Sec. 6.7
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=4mm and 6mm]
+  \node[caixa, text width=4.1cm, minimum height=3.3cm] (t1) {\textbf{Teste 1: janelas sorteadas}\\[2pt] \footnotesize mesmos dias do treino\\[4pt] \normalsize 3C: 99,998\%\\ NZ: 99,995\%\\[4pt] \footnotesize ``quase perfeito''};
+  \node[caixavermelha, text width=4.1cm, minimum height=3.3cm, right=of t1] (t2) {\textbf{Teste 2: 13 dias inteiros}\\[2pt] \footnotesize dias nunca vistos, 9 eventos\\[4pt] \normalsize 3C: 2/9 eventos\\ NZ: 5/9 eventos\\[4pt] \footnotesize 3C: 0/5 com HHE travado};
+  \node[caixaverde, text width=4.1cm, minimum height=3.3cm, right=of t2] (t3) {\textbf{Teste 3: 2º semestre}\\[2pt] \footnotesize canais sadios, 26 eventos\\[4pt] \normalsize 3C: 14/26 eventos\\ 0 falso alarme\\[4pt] \footnotesize em 6 dias contínuos};
+  \draw[seta] (t1) -- (t2);
+  \draw[seta] (t2) -- (t3);
+  \draw[-{Stealth[length=2mm]}, thick, gray] ($(t1.south west)+(0,-4mm)$) -- ($(t3.south east)+(0,-4mm)$) node[midway, below, font=\footnotesize, text=black] {mais próximo do uso real};
+\end{tikzpicture}
+\caption{O que cada nível de avaliação mostrou. O teste com janelas sorteadas (acerto por janela) esconde o problema; a validação em dias inteiros (acerto por evento) o revela, sobretudo nos dias com o canal leste travado; com os canais sadios, o detector 3C volta a funcionar.}
+\label{fig:niveis}
+\end{figure}
+
+\subsection{Recomendações práticas}
+Antes de montar o conjunto de ruído de uma estação nova, deve-se verificar a integridade de cada canal em todo o período (Passo~1 do Algoritmo~\ref{alg:treino}). Se um canal falha por longos intervalos, há duas opções: treinar sem ele, como fizemos com o NZ, ao custo de perder o azimute reverso (que depende das componentes horizontais), ou garantir que o defeito também apareça em exemplos de terremoto, por exemplo simulando uma componente travada em parte das janelas de terremoto. O marcador da onda P também é afetado, mas uma cópia de uma componente horizontal sadia basta para recuperar marcações precisas.
+
+\subsection{Sensibilidade a terremotos pequenos}
+Os dois detectores são sensíveis a terremotos de magnitude 3 ou maior, mas não a microterremotos. No dia calmo de 14 de julho, um disparador STA/LTA disparou 1.592 vezes; o maior evento (13,8~$\mu$m/s na componente vertical) recebeu probabilidade de P de 0,998 (3C) e 0,999 (NZ), enquanto 12 menores (0,2 a 0,7~$\mu$m/s) receberam no máximo 0,08 (3C) e 0,005 (NZ). % fonte: RELATORIO sec. 6.2
+Há duas causas prováveis: o conjunto de terremotos do treino só tem eventos de magnitude 3 ou maior, e a máscara de ruído deixa terremotos pequenos dentro do ruído, de modo que o detector aprende que eles são ruído. Esse é o principal obstáculo para as perguntas P2 e P3, que dependem de eventos pequenos.
+
+\subsection{Limitações}
+\label{sec:limitacoes}
+\begin{itemize}
+  \item \textit{Amostra pequena.} A validação principal tem 9 eventos de catálogo, em 13 dias, numa estação, num ano; o teste do segundo semestre acrescenta 26 eventos. Informamos contagens, e não intervalos de confiança, e diferenças como 2/9 contra 5/9 devem ser lidas com isso em mente.
+  \item \textit{Catálogo incompleto.} O catálogo de referência só contém eventos de magnitude 3,5 ou maior; a taxa de detecção medida aqui vale só para esses eventos, e a completude real na ISPT é desconhecida.
+  \item \textit{Correção do marcador aplicada depois.} As execuções de validação das Tabelas~\ref{tab:eventos} e~\ref{tab:fp} foram feitas antes da correção do marcador; o erro corrigido vem de um teste separado nas 10 detecções do NZ, e os parâmetros de fonte do primeiro semestre ainda carregam as marcações adiantadas.
+  \item \textit{Teste por janelas otimista.} As janelas de ruído do teste 90/10 vêm dos mesmos dias das janelas de treino.
+  \item \textit{Critério de detecção.} Um evento conta como detectado por uma janela de tempo em torno da chegada esperada da P, e não por associação completa de fases.
+  \item \textit{Detecções fora do catálogo.} As detecções fora do catálogo foram classificadas como terremoto ou falso alarme por inspeção visual das formas de onda, por um único analista.
+  \item \textit{Microterremotos.} Os detectores não detectam eventos abaixo de cerca de magnitude 3.
+\end{itemize}
+
+\section{Plano de pesquisa até o artigo final}
+\label{sec:plano}
+
+Os resultados acima respondem à P1, mas ainda não bastam para a P2 e a P3: o detector ainda perde parte dos eventos do catálogo e não vê microterremotos. Por isso, e por orientação dos orientadores, este manuscrito não foi submetido sozinho; ele formará a parte de métodos e validação de um único artigo, mais completo (Figura~\ref{fig:etapas}). Os próximos passos, combinados em dezembro de 2026 com os orientadores e com colaboradores do laboratório Géoazur (França), são:
+\begin{enumerate}
+  \item \textit{Tabela evento por evento.} Para cada um dos 53 eventos do IG-EPN de 2014 a menos de 200~km, registrar se foi detectado, o motivo de cada perda, a distância e a magnitude. Essa tabela é a base de comparação para todas as mudanças seguintes.
+  \item \textit{Retreino com terremotos da ISPT.} Acrescentar ao treino terremotos registrados na própria ISPT, rotulados com o catálogo e com marcações da P conferidas manualmente, e eventos menores, para reduzir a dependência do conjunto global de magnitude 3 ou maior.
+  \item \textit{Validação corrigida.} Separar o ruído por dia no teste e fazer o teste de ablação do detector 3C (cópia da componente norte) para confirmar ou rejeitar a interpretação do atalho.
+  \item \textit{Regra de disparo.} Revisar a regra das 3 janelas, que perdeu um evento claro de magnitude 3,5 a 42~km.
+  \item \textit{Catálogo completo.} Pedir ao IG-EPN o catálogo sem o corte de magnitude e as marcações da ISPT, para medir a taxa de detecção de eventos pequenos.
+  \item \textit{Meta de curto prazo.} Detectar todos os eventos do catálogo de 2014 na ISPT; depois, processar 2014 e os outros anos da ISPT num cluster de computação, já que um dia leva cerca de 45~min num notebook. % fonte: results/jul_dez_3C_log.txt (~45 min por dia)
+  \item \textit{Análise final (P3).} Comparar a série temporal dos terremotos detectados (taxas e enxames) com o histórico de deslizamento lento da região obtido por GNSS, seguindo a abordagem de \citet[Seção~4.3]{lara2024thesis}.
+\end{enumerate}
+Os passos 1 a 6 correspondem à Etapa 2 da Figura~\ref{fig:etapas} e o passo 7 à Etapa 3. O artigo final deve apresentar o detector validado (este manuscrito), o catálogo da ISPT obtido com ele e sua relação com o deslizamento lento.
+
+\section{Conclusão}
+\label{sec:conclusao}
+
+Transferir o E3WS para a estação ISPT exigiu retreinar o detector: o modelo original dispara em quase metade do ruído local. O retreino com as três componentes produziu um detector que parecia quase perfeito num teste com janelas sorteadas, mas que perdeu todos os eventos registrados com a componente leste travada, muito provavelmente porque aprendeu o defeito do canal como sinal de ruído. Um detector sem a componente leste eliminou o problema, com um falso alarme (um pulso do instrumento) em 13 dias, e uma cópia da componente norte recuperou a precisão do marcador da onda P. Para 2014 na ISPT usamos, portanto, o detector NZ enquanto o HHE está travado e o detector 3C depois. A lição metodológica vale além deste caso: um detector transferido deve ser validado em dias inteiros independentes e separadamente para cada estado do instrumento. O algoritmo e o procedimento descritos aqui são a base da próxima etapa da pesquisa, cujo objetivo é um catálogo da sismicidade da ISPT completo o bastante para ser comparado com o deslizamento lento.
+
+\section*{Disponibilidade de dados e código}
+A estação ISPT pertence à Rede Sísmica do Equador (código de rede FDSN EC), operada pelo Instituto Geofísico da Escuela Politécnica Nacional (IG-EPN); suas formas de onda não são distribuídas por centros de dados FDSN públicos e podem ser solicitadas ao IG-EPN. O catálogo de referência é o catálogo sísmico do Equador do IG-EPN \citep{igepn_catalog}. Os programas, registros de execução, resultados das detecções, detectores retreinados, atributos de ruído e as fontes de todas as figuras estão arquivados no Zenodo \citep{raulino2026zenodo}; o repositório de trabalho é \url{https://github.com/rickalves/E3WS} (ramo \texttt{experimentos}).
+
+\section*{Uso de ferramentas de IA}
+Um modelo de linguagem, Claude Opus 5.5 (Anthropic), usado por meio do assistente Claude Code, ajudou a escrever os programas de análise, a rastrear os números do manuscrito até as saídas dos programas, a conferir as referências, a redigir o texto e a traduzi-lo para o português. Ele não produziu nem alterou dados. Os autores decidiram quais experimentos fazer, revisaram o código e o texto e assumem total responsabilidade pelo conteúdo.
+
+\section*{Financiamento e conflitos de interesse}
+Não houve financiamento específico para este estudo. Os autores declaram não ter interesses financeiros ou não financeiros relevantes.
+
+\bibliographystyle{plainnat}
+\bibliography{refs_professora}
+
+\end{document}

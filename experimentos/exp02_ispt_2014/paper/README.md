@@ -20,7 +20,7 @@ Artigo curto (6 páginas, IEEE conference, inglês) para a disciplina de Metodol
 | `brjg/` | versão para o **Brazilian Journal of Geophysics** (SBGf): `main_brjg.tex` (manuscrito anônimo) e `author_information.tex` (documento suplementar com os autores). Ver a seção "Versão BrJG" abaixo |
 | `jseismology/` | versão para o **Journal of Seismology** (Springer), guardada como reserva: `main_jseis.tex` (arquivo único no modelo Springer Nature) e `main_jseis.pdf` (9 p.). Ver a seção "Versão Journal of Seismology" abaixo |
 | `seismica/` | versão para a **Seismica**, revista escolhida em 16/12/2026: `main_seismica.tex` (modelo oficial de submissão), `main_seismica.pdf` (11 p.) e `comments_to_editor.txt`. Ver a seção "Versão Seismica" abaixo |
-| `professora/` | **versão entregue à professora de Metodologia II em 17/12/2026** (não submetida, por decisão dos orientadores): `artigo_professora.pdf` (15 p.) e `justificativa_nao_submissao.pdf` (1 p.). Ver a seção "Versão para a professora" abaixo |
+| `professora/` | **versão entregue à Profa. Vanessa Siqueira de Castro Teixeira (Metodologia II) em 17/12/2026** (não submetida, por decisão dos orientadores): `artigo_professora_pt.pdf` (português, 18 p., versão principal da entrega), `artigo_professora.pdf` (inglês, 15 p.) e `justificativa_nao_submissao.pdf` (1 p.). Ver a seção "Versão para a professora" abaixo |
 
 **Atenção:** a versão oficial é a em inglês. Qualquer mudança de texto ou número feita numa versão deve ser repetida na outra.
 
@@ -91,7 +91,16 @@ Mudança de plano em 17/12/2026: o Pablo e o Prof. Carlos Alexandre acharam melh
 
 `professora/justificativa_nao_submissao.tex`: carta em português à professora, explicando o que foi feito (manuscrito pronto para três revistas, dados no Zenodo), por que não foi submetido (primeira etapa de um trabalho maior; amostra pequena e passos já planejados; preservar a submissão para a versão final) e o que é entregue.
 
-Compilar (a partir de `paper/professora/`): `pdflatex artigo_professora; bibtex artigo_professora; pdflatex artigo_professora; pdflatex artigo_professora` e `pdflatex justificativa_nao_submissao`.
+`professora/artigo_professora_pt.tex` (pedido do Henrique em 17/12/2026, para facilitar a leitura da professora): tradução da versão em inglês, mais explicativa e com diagramas, classe `article` com `plainnat`:
+- mesmos números e mesmas fontes (`% fonte:`), em convenção brasileira (vírgula decimal, ponto de milhar);
+- Quadro 1 com conceitos básicos (componentes, ruído, catálogo, deslizamento lento, classificador, falso alarme, aprendizado por atalho) e um quadro "A ideia em uma frase" na Seção 4;
+- diagramas em TikZ: estrutura da pesquisa P1 → P2 → P3 (Fig. 1), fluxograma (Fig. 3), janelas deslizantes (Fig. 4), janela → atributos → árvores → probabilidades (Fig. 5), regra de disparo e rearme (Fig. 6, curvas **ilustrativas**, assim indicado na legenda), aprendizado por atalho (Fig. 10) e os três níveis de avaliação (Fig. 11). Os diagramas só repetem números já citados no texto;
+- Seção 4 organizada por blocos do fluxograma (1 e 2 pré-processamento, 3 janelas, 4 atributos, 5 detector, 6 gatilho, 7 e 8 marcador e fonte); pseudocódigo em português;
+- as figuras PNG continuam com rótulos em inglês (as legendas avisam e traduzem os termos).
+
+A carta (17/12/2026, segunda versão) é endereçada à Profa. Vanessa Siqueira de Castro Teixeira, aponta a versão em português como principal (com a em inglês em anexo) e não oferece nova apresentação nem outra forma de entrega, porque o prazo final é o próprio dia 17/12/2026.
+
+Compilar (a partir de `paper/professora/`): `pdflatex X; bibtex X; pdflatex X; pdflatex X` com X = `artigo_professora_pt` e X = `artigo_professora`, e `pdflatex justificativa_nao_submissao`.
 
 ## Versão Seismica — revista escolhida em 16/12/2026
 

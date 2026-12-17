@@ -1,0 +1,75 @@
+\begin{thebibliography}{8}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Chen and Guestrin(2016)]{chen2016xgboost}
+Tianqi Chen and Carlos Guestrin.
+\newblock {XGBoost}: A scalable tree boosting system.
+\newblock In \emph{Proceedings of the 22nd ACM SIGKDD International Conference
+  on Knowledge Discovery and Data Mining}, pages 785--794, 2016.
+\newblock \doi{10.1145/2939672.2939785}.
+
+\bibitem[Espinoza~Lara(2024)]{lara2024thesis}
+Pablo Espinoza~Lara.
+\newblock \emph{Detection of Seismic Signals by Artificial Intelligence}.
+\newblock PhD thesis, Universit\'e C\^ote d'Azur, 2024.
+\newblock URL \url{https://theses.hal.science/tel-05006186}.
+\newblock {HAL} Id: tel-05006186.
+
+\bibitem[Geirhos et~al.(2020)Geirhos, Jacobsen, Michaelis, Zemel, Brendel,
+  Bethge, and Wichmann]{geirhos2020shortcut}
+Robert Geirhos, J{\"o}rn-Henrik Jacobsen, Claudio Michaelis, Richard Zemel,
+  Wieland Brendel, Matthias Bethge, and Felix~A. Wichmann.
+\newblock Shortcut learning in deep neural networks.
+\newblock \emph{Nature Machine Intelligence}, 2\penalty0 (11):\penalty0
+  665--673, 2020.
+\newblock \doi{10.1038/s42256-020-00257-z}.
+
+\bibitem[{Instituto Geof\'isico, Escuela Polit\'ecnica Nacional
+  (IG-EPN)}(2023)]{igepn_catalog}
+{Instituto Geof\'isico, Escuela Polit\'ecnica Nacional (IG-EPN)}.
+\newblock Cat\'alogo s\'ismico instrumental del {Ecuador} (events with
+  magnitude 3.5 or larger, 2012 to {September} 2023).
+\newblock File generated on 5 October 2023, 2023.
+\newblock \url{https://www.igepn.edu.ec/}.
+
+\bibitem[Lara et~al.(2023)Lara, Bletery, Ampuero, Inza, and
+  Tavera]{lara2023e3ws}
+Pablo Lara, Quentin Bletery, Jean-Paul Ampuero, Adolfo Inza, and Hernando
+  Tavera.
+\newblock Earthquake early warning starting from 3 s of records on a single
+  station with machine learning.
+\newblock \emph{Journal of Geophysical Research: Solid Earth}, 128\penalty0
+  (11):\penalty0 e2023JB026575, 2023.
+\newblock \doi{10.1029/2023JB026575}.
+
+\bibitem[Maeda(1985)]{maeda1985aic}
+Naoki Maeda.
+\newblock A method for reading and checking phase time in auto-processing
+  system of seismic wave data.
+\newblock \emph{Zisin (Journal of the Seismological Society of Japan, 2nd
+  ser.)}, 38\penalty0 (3):\penalty0 365--379, 1985.
+\newblock \doi{10.4294/zisin1948.38.3_365}.
+
+\bibitem[Raulino et~al.(2026)Raulino, Lara, and Fernandes]{raulino2026zenodo}
+Henrique~Alves Raulino, Pablo Lara, and Carlos Alexandre~R. Fernandes.
+\newblock {E3WS} at a station with a failed horizontal channel ({EC.ISPT},
+  2014): code, results and models, 2026.
+
+\bibitem[Vall{\'e}e et~al.(2013)Vall{\'e}e, Nocquet, Battaglia, Font, Segovia,
+  R{\'e}gnier, Mothes, Jarrin, Cisneros, Vaca, Yepes, Martin, B{\'e}thoux, and
+  Chlieh]{vallee2013sse}
+Martin Vall{\'e}e, Jean-Mathieu Nocquet, Jean Battaglia, Yvonne Font, Monica
+  Segovia, Marc R{\'e}gnier, Patricia Mothes, Paul Jarrin, David Cisneros,
+  Sandro Vaca, Hugo Yepes, Xavier Martin, Nicole B{\'e}thoux, and Mohamed
+  Chlieh.
+\newblock Intense interface seismicity triggered by a shallow slow slip event
+  in the {Central Ecuador} subduction zone.
+\newblock \emph{Journal of Geophysical Research: Solid Earth}, 118\penalty0
+  (6):\penalty0 2965--2981, 2013.
+\newblock \doi{10.1002/jgrb.50216}.
+
+\end{thebibliography}
